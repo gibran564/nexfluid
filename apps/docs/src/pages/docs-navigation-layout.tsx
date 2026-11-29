@@ -115,6 +115,7 @@ export const tabsDoc: ComponentDoc = {
 
 const inspector = example('inspector-layout');
 const region = example('frame-region');
+const immersive = example('frame-immersive');
 
 export const frameDoc: ComponentDoc = {
   path: 'layouts/frame',
@@ -192,6 +193,8 @@ export const frameDoc: ComponentDoc = {
         { name: 'navigation · explorer · inspector · bottom', type: 'ReactNode', description: 'Regiones. Navegación: cajón bajo 1080 px. Inspector: hoja inferior bajo 760 px.' },
         { name: 'variant', type: "'floating' | 'joined' | 'flush'", default: "'floating'", description: 'Separación y unión de superficies.' },
         { name: 'layout', type: "'split' | 'focus'", default: "'split'", description: 'focus retrae explorador e inspector a rieles.' },
+        { name: 'navigationMode', type: "'persistent' | 'immersive'", default: "'persistent'", description: 'immersive: superficie de trabajo a pantalla completa. La navegación está retraída y, al abrirse, el marco se transforma con física (sin capa encima ni remontar el lienzo). Sin contenido superior no hay barra superior.' },
+        { name: 'navigationOpen (+ defaultNavigationOpen, onNavigationOpenChange)', type: 'boolean', default: 'false', description: 'Navegación inmersiva abierta. Los botones propios de la superficie llevan data-nx-navigation-toggle.' },
         { name: 'explorerOpen / inspectorOpen (+ default…, on…Change)', type: 'boolean', description: 'Abiertos o retraídos a riel.' },
         { name: 'inspectorResizable · inspectorWidth · …MinWidth · …MaxWidth', type: 'boolean · number', default: '300 (220–480)', description: 'Separador con arrastre y teclado.' },
         { name: 'height · canvasAs · *Label', type: '…', description: 'Alto, elemento del lienzo y nombres de regiones.' },
@@ -202,16 +205,18 @@ export const frameDoc: ComponentDoc = {
   examples: [
     { title: 'Layout con inspector', description: 'Explorador en árbol, inspector plegable y disposición Dividido/Foco.', ...inspector },
     { title: 'Regiones desde el lienzo', description: 'Una pantalla coloca herramientas y acciones en el marco con NexFrameRegion.', ...region },
+    { title: 'Superficie inmersiva', description: 'Un espacio de trabajo con su cabecera revela la navegación global transformando el marco.', ...immersive },
   ],
   keyboard: [
     ['Tab', 'Recorre la membrana superior, las regiones y el lienzo'],
-    ['Escape', 'Cierra el cajón o la hoja del inspector y devuelve el foco'],
+    ['Escape', 'Cierra el cajón, la hoja del inspector o la navegación inmersiva y devuelve el foco'],
     ['← / → (separador)', 'Ensancha / estrecha el inspector 16 px (Mayús: 64 px)'],
   ],
   a11y: [
     'Regiones con nombre: navegación, explorador (region), lienzo, inspector (complementary), dock.',
     'Una región retraída deja un riel con un botón con nombre («Mostrar inspector») y su contenido inerte.',
     'Botones de cajón e inspector con aria-expanded y aria-controls; separador con role="separator" y valores.',
-    'Con teclado, el marco no anima (data-nx-input="keyboard").',
+    'Con teclado, el marco no anima (data-nx-input="keyboard"), salvo la navegación inmersiva, que respeta prefers-reduced-motion.',
+    'Navegación inmersiva retraída: inerte y aria-hidden; abierta, recibe el foco y Escape lo devuelve a quien lo tenía.',
   ],
 };

@@ -566,6 +566,22 @@
 .nx-frame__layout[data-nx-morphing] > .nx-frame__explorer > .nx-frame__slot > * { min-width: calc(var(--nx-explorer-w) - 2px); opacity: var(--nx-explorer-reveal, 1); }
 .nx-frame__layout[data-nx-morphing] > .nx-frame__inspector > .nx-frame__inspector-scroll { min-width: calc(var(--nx-inspector-w) - 2px); opacity: var(--nx-inspector-reveal, 1); }
 .nx-frame__region[data-closing] > .nx-frame__rail { display: none; }
+/* Navegación inmersiva (NexFrame navigationMode="immersive"): su columna crece con física y la región
+   adyacente absorbe el hueco entre columnas en proporción, así abrir y cerrar no da saltos. */
+.nx-frame[data-nx-navigation='immersive'] { overflow: hidden; --nx-frame-inset: calc(2 * var(--nx-gap)); }
+.nx-frame[data-nx-navigation='immersive'][data-nx-variant='flush'] { --nx-frame-inset: 0px; }
+/* Retraída y sin columna: fuera de la rejilla (si no, ocuparía una columna implícita con su ancho mínimo). */
+.nx-frame[data-nx-navigation='immersive']:not([data-nx-navigation-column]) > .nx-frame__layout > .nx-frame__navigation { display: none; }
+.nx-frame[data-nx-navigation='immersive'] > .nx-frame__layout > .nx-frame__navigation { overflow: hidden; }
+.nx-frame[data-nx-navigation='immersive'] > .nx-frame__layout > .nx-frame__navigation > * { min-width: calc(var(--nx-navigation-w) - 2px); opacity: var(--nx-navigation-reveal, 1); }
+.nx-frame[data-nx-navigation-column] > .nx-frame__layout > .nx-frame__top,
+.nx-frame[data-nx-navigation-column='explorer'] > .nx-frame__layout > .nx-frame__explorer,
+.nx-frame[data-nx-navigation-column='canvas'] > .nx-frame__layout > :is(.nx-frame__canvas, .nx-frame__bottom) {
+  margin-left: calc(var(--nx-gap) * (var(--nx-navigation-reveal, 1) - 1));
+}
+/* Sin barra superior, la fila desaparece con su hueco. */
+.nx-frame[data-nx-topless] > .nx-frame__layout { grid-template-rows: minmax(0, 1fr) auto; }
+
 .nx-frame[data-nx-variant='flush'] > .nx-frame__layout { padding: 0; gap: 0; }
 .nx-frame[data-nx-variant='joined'] > .nx-frame__layout { gap: 0; }
 .nx-frame[data-nx-variant='joined'] > .nx-frame__layout > .nx-frame__region { --nx-r: 0px; --nx-glow: 0; --nx-edge-w: 0.5px; }
@@ -600,6 +616,7 @@
 .nx-frame__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; min-width: 0; }
 .nx-frame__filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .nx-frame__toggle[data-region='navigation'] { display: none; }
+.nx-frame[data-nx-navigation='immersive'] .nx-frame__toggle[data-region='navigation'] { display: inline-flex; }
 
 /* Rieles: una región retraída deja una costura con su botón para expandirse. */
 .nx-frame__rail { display: none; }
@@ -626,6 +643,11 @@
     transition: transform var(--nx-motion-surface-duration) var(--nx-motion-surface-easing), visibility 0s linear var(--nx-motion-surface-duration);
   }
   .nx-frame[data-navigation-open] > .nx-frame__layout > .nx-frame__navigation { transform: none; visibility: visible; transition-delay: 0s; }
+  /* Inmersiva: sigue siendo una columna del marco (no un cajón encima). */
+  .nx-frame[data-nx-navigation='immersive'] > .nx-frame__layout > .nx-frame__navigation {
+    position: relative; inset: auto; z-index: auto; width: auto; transform: none; visibility: visible; transition: none;
+    --nx-fill: transparent; --nx-edge-color: transparent; --nx-glow: 0;
+  }
   .nx-frame[data-navigation-open] > .nx-frame__scrim {
     display: block; position: absolute; inset: 0; z-index: calc(var(--nx-layer-overlay) - 1);
     border: 0; padding: 0; cursor: default;
@@ -660,6 +682,15 @@
     padding: 6px;
     gap: 6px;
   }
+  .nx-frame[data-nx-navigation='immersive'] { --nx-frame-inset: 12px; }
+  .nx-frame[data-nx-navigation='immersive'][data-nx-variant='flush'] { --nx-frame-inset: 0px; }
+  .nx-frame[data-nx-topless] > .nx-frame__layout { grid-template-areas: 'explorer' 'canvas' 'bottom'; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .nx-frame[data-nx-navigation-column] > .nx-frame__layout {
+    grid-template-columns: var(--nx-frame-cols);
+    grid-template-areas: var(--nx-frame-areas);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .nx-frame[data-nx-navigation-column][data-nx-topless] > .nx-frame__layout { grid-template-rows: minmax(0, 1fr) auto; }
   .nx-frame__explorer { max-height: 30%; }
   .nx-frame__explorer[data-collapsed] { max-height: 44px; }
   .nx-frame__explorer[data-collapsed] > .nx-frame__rail { flex-direction: row; height: auto; padding: 0 10px; }
