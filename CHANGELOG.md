@@ -2,7 +2,7 @@
 
 Versiones de `@nexfluid/{foundation,core,components,sheets,react}`. Los cinco paquetes comparten versión y se fijan entre sí con versión exacta.
 
-## Sin publicar
+## 0.11.0 — 2026-11-29
 
 Navegación inmersiva para superficies de trabajo. Compatible hacia atrás con 0.10.0: sólo añade props opcionales y estilos bajo atributos nuevos; `NexFrame` sin `navigationMode` se pinta y se comporta igual. Origen: NexCode (Nextudio), un IDE a pantalla completa que debe poder revelar la navegación global de la aplicación sin perder su composición.
 
