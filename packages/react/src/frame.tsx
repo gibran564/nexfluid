@@ -331,6 +331,8 @@ export function NexFrame({
     el.style.setProperty('--nx-inspector-reveal', reveal(ins!, inspectorWidth + (tabControl ? RAIL : 0)));
     if (!tracks.moving) {
       delete el.dataset.nxMorphing;
+      delete el.dataset.nxNavigationMorph;
+      el.style.removeProperty('--nx-canvas-hold');
       setExplorerShown(explorerOpenRef.current);
       setInspectorShown(inspectorOpenRef.current);
       setNavigationShown(navigationOpenRef.current);
@@ -358,6 +360,16 @@ export function NexFrame({
       const [ex, ins, nav] = tracks.values();
       el.style.setProperty('--nx-frame-cols', grid.cols(ex!, ins!, nav!));
       el.dataset.nxMorphing = '';
+      if (navigationToggled && immersive) {
+        // El lienzo conserva el ancho de su lado ancho durante la transformación y el marco lo recorta: así sólo se
+        // mueven las columnas y el contenido (un IDE, un editor) se recompone UNA vez, no en cada fotograma.
+        const canvas = el.querySelector<HTMLElement>(':scope > .nx-frame__canvas');
+        const width = canvas?.clientWidth ?? 0;
+        if (width > 0) {
+          el.style.setProperty('--nx-canvas-hold', `${navigationRevealed ? width : width + navigationWidth}px`);
+          el.dataset.nxNavigationMorph = '';
+        }
+      }
       tracks.to([explorerTarget, inspectorTarget, navigationTarget], [morphSpring('spatial'), morphSpring('spatial'), morphSpring('spatial')]);
     } else {
       tracks.jump([explorerTarget, inspectorTarget, navigationTarget]);

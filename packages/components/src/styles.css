@@ -579,6 +579,11 @@
 .nx-frame[data-nx-navigation-column='canvas'] > .nx-frame__layout > :is(.nx-frame__canvas, .nx-frame__bottom) {
   margin-left: calc(var(--nx-gap) * (var(--nx-navigation-reveal, 1) - 1));
 }
+/* Durante la transformación de la navegación inmersiva, el contenido del lienzo conserva el ancho de su lado ancho
+   (lo fija NexFrame) y el lienzo lo recorta: se recompone una sola vez, no en cada fotograma. */
+.nx-frame__layout[data-nx-navigation-morph] > .nx-frame__canvas { overflow: hidden; will-change: transform; }
+.nx-frame__layout[data-nx-navigation-morph] > .nx-frame__navigation { will-change: transform; }
+.nx-frame__layout[data-nx-navigation-morph] > .nx-frame__canvas > * { width: var(--nx-canvas-hold); min-width: var(--nx-canvas-hold); max-width: none; flex: none; }
 /* Sin barra superior, la fila desaparece con su hueco. */
 .nx-frame[data-nx-topless] > .nx-frame__layout { grid-template-rows: minmax(0, 1fr) auto; }
 
