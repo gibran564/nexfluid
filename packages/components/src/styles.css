@@ -616,7 +616,7 @@
 .nx-frame__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; min-width: 0; }
 .nx-frame__filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .nx-frame__toggle[data-region='navigation'] { display: none; }
-.nx-frame[data-nx-navigation='immersive'] .nx-frame__toggle[data-region='navigation'] { display: inline-flex; }
+.nx-frame[data-nx-navigation='immersive'] > .nx-frame__layout > .nx-frame__top > .nx-frame__identity-row > .nx-frame__toggle[data-region='navigation'] { display: inline-flex; }
 
 /* Rieles: una región retraída deja una costura con su botón para expandirse. */
 .nx-frame__rail { display: none; }
