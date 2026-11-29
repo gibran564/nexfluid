@@ -2,7 +2,9 @@
 
 Versiones de `@nexfluid/{foundation,core,components,sheets,react}`. Los cinco paquetes comparten versión y se fijan entre sí con versión exacta.
 
-## Sin publicar
+## 0.11.1 — 2026-11-29
+
+Corrección de 0.11.0, que no llegó a publicarse en npm: 0.11.1 la sustituye con el mismo contenido más esta corrección. Compatible hacia atrás con 0.10.0.
 
 ### Corregido
 
