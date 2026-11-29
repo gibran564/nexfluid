@@ -2,6 +2,14 @@
 
 Versiones de `@nexfluid/{foundation,core,components,sheets,react}`. Los cinco paquetes comparten versión y se fijan entre sí con versión exacta.
 
+## Sin publicar
+
+Navegación inmersiva para superficies de trabajo. Compatible hacia atrás con 0.10.0: sólo añade props opcionales y estilos bajo atributos nuevos; `NexFrame` sin `navigationMode` se pinta y se comporta igual. Origen: NexCode (Nextudio), un IDE a pantalla completa que debe poder revelar la navegación global de la aplicación sin perder su composición.
+
+### Añadido
+
+- **`NexFrame` · `navigationMode="immersive"`** con `navigationOpen`, `defaultNavigationOpen` y `onNavigationOpenChange`. La navegación empieza retraída (inerte, oculta a la tecnología de apoyo y fuera de la rejilla). Al abrirse, el marco se transforma: la columna crece con la misma física «spatial» que el explorador y el inspector, la región vecina absorbe el hueco entre columnas en proporción (sin saltos) y el lienzo no se remonta. Bajo 760 px el lienzo conserva el ancho del marco y se desplaza en lugar de comprimirse. Escape (devuelve el foco a quien lo tenía), pulsar fuera de la navegación o seguir uno de sus enlaces la retraen; los controles propios de la superficie se marcan con `data-nx-navigation-toggle` para no contar como «fuera». Sin identidad, título, acciones, herramientas ni filtros no se pinta barra superior (`data-nx-topless`); con barra, su botón de navegación controla el estado inmersivo. Respeta `prefers-reduced-motion` y `motion="none"`.
+
 ## 0.10.0 — 2026-11-25
 
 Edición de figuras no destructiva y dos correcciones de shells de aplicación. Compatible hacia atrás con 0.9.0: sólo añade la exportación `@nexfluid/react/image` y estilos nuevos. Origen: Image Focus de NexBook (Nextudio), que necesitaba recortar, ajustar y anotar figuras conservando el original.

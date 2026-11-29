@@ -55,6 +55,20 @@ export interface NexFrameProps {
   filters?: ReactNode;
   /** Navegación global (columna izquierda, sin membrana). Cajón bajo 1080 px de marco. */
   navigation?: ReactNode;
+  /**
+   * `persistent` (por defecto): la navegación es una columna fija y, bajo 1080 px, un cajón que abre el
+   * propio marco. `immersive`: superficies de trabajo a pantalla completa (un IDE, un lienzo). La navegación
+   * está retraída y, al abrirse, el MARCO se transforma: su columna crece con la misma física que el
+   * explorador y el inspector y el resto se recompone (sin capa encima ni remontar el lienzo). Bajo 760 px
+   * el lienzo conserva su ancho y se desplaza. Sin contenido superior, la barra superior no se pinta: el
+   * control que abre la navegación lo pone la superficie (`navigationOpen` + `data-nx-navigation-toggle`).
+   * Escape, pulsar fuera de la navegación o seguir uno de sus enlaces la retraen.
+   */
+  navigationMode?: 'persistent' | 'immersive';
+  /** Navegación inmersiva abierta (controlada). */
+  navigationOpen?: boolean;
+  defaultNavigationOpen?: boolean;
+  onNavigationOpenChange?: (open: boolean) => void;
   /** Explorador (archivos, esquema). Se retrae a un riel. */
   explorer?: ReactNode;
   /** Inspector contextual. Se retrae a un riel; hoja inferior bajo 760 px. */
@@ -136,6 +150,7 @@ export function NexFrame({
   children, identity, heading, actions, tools, filters, navigation, explorer, inspector, bottom,
   variant = 'floating', layout = 'split', density, motion, height = 'viewport', canvasAs = 'main', nested = false, canvasLabel = 'Contenido',
   navigationLabel = 'Navegación', navigationRole = 'navigation', explorerLabel = 'Explorador',
+  navigationMode = 'persistent', navigationOpen: navigationOpenProp, defaultNavigationOpen = false, onNavigationOpenChange,
   inspectorLabel = 'Inspector', bottomLabel = 'Panel inferior',
   inspectorOpen: inspectorOpenProp, defaultInspectorOpen = layout !== 'focus', onInspectorOpenChange,
   explorerOpen: explorerOpenProp, defaultExplorerOpen = layout !== 'focus', onExplorerOpenChange, inspectorToggle, inspectorControl = 'toolbar',
@@ -167,7 +182,11 @@ export function NexFrame({
 
   const [inspectorOpen, setInspectorOpen, setInspectorInner] = useOpen(inspectorOpenProp, defaultInspectorOpen, onInspectorOpenChange);
   const [explorerOpen, setExplorerOpen, setExplorerInner] = useOpen(explorerOpenProp, defaultExplorerOpen, onExplorerOpenChange);
+  // Cajón de la navegación persistente (bajo 1080 px), del propio marco.
   const [navigationOpen, setNavigationOpen] = useState(false);
+  const immersive = navigationMode === 'immersive';
+  const [immersiveOpen, setImmersiveOpen] = useOpen(navigationOpenProp, defaultNavigationOpen, onNavigationOpenChange);
+  const navigationRevealed = immersive && immersiveOpen;
   const [compact, setCompact] = useState<'wide' | 'medium' | 'narrow'>('wide');
   const [widthState, setWidthState] = useState(defaultInspectorWidth);
   const inspectorWidth = inspectorWidthProp ?? widthState;
@@ -190,7 +209,7 @@ export function NexFrame({
   // espacio que de verdad le queda al lienzo: las regiones laterales se pliegan
   // antes de que el lienzo baje de `canvasMinWidth`.
   const [fold, setFold] = useState(0);
-  const sizing = useRef({ explorer: false, inspector: false, navigation: false, explorerWidth, inspectorWidth: defaultInspectorWidth, navigationWidth, canvasMinWidth, tab: inspectorControl === 'tab' });
+  const sizing = useRef({ explorer: false, inspector: false, navigation: false, immersive: false, explorerWidth, inspectorWidth: defaultInspectorWidth, navigationWidth, canvasMinWidth, tab: inspectorControl === 'tab' });
   const measureRef = useRef<() => void>(() => {});
   measureRef.current = () => {
     const el = root.current;
@@ -208,7 +227,8 @@ export function NexFrame({
     const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
     const gap = parseFloat(cs.columnGap) || 0;
     const z = sizing.current;
-    const nav = z.navigation && tier === 'wide' ? z.navigationWidth + gap : 0;
+    // La navegación inmersiva retraída no ocupa espacio; abierta, el lienzo cede su ancho (no se pliegan regiones por ella).
+    const nav = z.navigation && tier === 'wide' && !z.immersive ? z.navigationWidth + gap : 0;
     const sides = [z.inspector ? z.inspectorWidth + (z.tab ? 44 : 0) : 0, z.explorer ? z.explorerWidth : 0];
     setFold(columnsToFold({ available: w - pad - nav, sides, gap, mainMin: z.canvasMinWidth }));
   };
@@ -236,7 +256,9 @@ export function NexFrame({
     ([['identity', identity], ['heading', heading], ['actions', actions], ['tools', tools], ['filters', filters], ['navigation', navigation], ['explorer', explorer], ['inspector', inspector], ['bottom', bottom]] as const).map(([r, p]) => [r, filled(r, p)]),
   ) as Record<NexFrameRegionName, boolean>;
   const empty = (r: NexFrameRegionName) => (has[r] ? undefined : '');
-  sizing.current = { explorer: has.explorer, inspector: has.inspector, navigation: has.navigation, explorerWidth, inspectorWidth, navigationWidth, canvasMinWidth, tab: inspectorControl === 'tab' };
+  sizing.current = { explorer: has.explorer, inspector: has.inspector, navigation: has.navigation, immersive, explorerWidth, inspectorWidth, navigationWidth, canvasMinWidth, tab: inspectorControl === 'tab' };
+  // Sin identidad, título, acciones, herramientas ni filtros, la superficie inmersiva no lleva barra superior.
+  const topless = immersive && !has.identity && !has.heading && !has.actions && !has.tools && !has.filters;
   useIsoLayoutEffect(() => measureRef.current(), [has.explorer, has.inspector, has.navigation, explorerWidth, inspectorWidth, navigationWidth, canvasMinWidth]);
   const inspectorOverlay = compact === 'narrow' || fold >= 1;
   const explorerFolded = compact !== 'narrow' && fold >= 2;
@@ -263,36 +285,47 @@ export function NexFrame({
   }, [inspectorOverlay, explorerFolded]); // eslint-disable-line react-hooks/exhaustive-deps
   const tabControl = inspectorControl === 'tab';
   const showInspectorToggle = has.inspector && !tabControl && (inspectorToggle ?? true);
-  const navigationDrawer = compact !== 'wide';
+  const navigationDrawer = !immersive && compact !== 'wide';
 
   // Columnas y áreas según las regiones presentes: sin columnas vacías ni costuras dobles.
   const RAIL = 44;
   const explorerTarget = explorerOpen ? explorerWidth : RAIL;
+  const navigationTarget = navigationRevealed ? navigationWidth : 0;
+  // La columna inmersiva existe mientras está abierta o se está cerrando (hasta que el muelle llega a 0).
+  const [navigationShown, setNavigationShown] = useState(navigationRevealed);
+  const navigationColumn = has.navigation && (immersive ? navigationShown || navigationRevealed : !navigationDrawer);
   // Con pestaña, abierto = panel + pestaña: el panel conserva su ancho.
   const inspectorTarget = inspectorOpen ? inspectorWidth + (tabControl ? RAIL : 0) : RAIL;
   const grid = useMemo(() => {
     const names: string[] = [];
-    if (has.navigation && !navigationDrawer) names.push('nav');
+    if (navigationColumn) names.push('nav');
     if (has.explorer) names.push('explorer');
     names.push('canvas');
     // Con pestaña, la columna existe siempre: en superposición sólo mide la pestaña.
     if (has.inspector && (!inspectorOverlay || tabControl)) names.push('inspector');
     const px = (v: number) => `${Math.round(v * 10) / 10}px`;
-    const cols = (ex: number, ins: number) => names.map((n) => (n === 'nav' ? `${navigationWidth}px` : n === 'explorer' ? px(ex) : n === 'inspector' ? px(tabControl && inspectorOverlay ? RAIL : ins) : 'minmax(0, 1fr)')).join(' ');
+    // Inmersiva sin sitio (< 1080 px): el lienzo cede ancho mientras le queden 360 px útiles; por debajo conserva ese
+    // ancho (o el del marco, si es menor) y se desplaza en lugar de comprimirse hasta quedar inútil.
+    const inner = 'calc(100cqw - var(--nx-frame-inset, 0px))';
+    const canvasCol = immersive && compact !== 'wide' && navigationColumn
+      ? `minmax(min(${inner}, max(360px, calc(${inner} - ${navigationWidth}px))), 1fr)` : 'minmax(0, 1fr)';
+    const cols = (ex: number, ins: number, nav: number = navigationWidth) => names.map((n) => (n === 'nav' ? px(immersive ? nav : navigationWidth) : n === 'explorer' ? px(ex) : n === 'inspector' ? px(tabControl && inspectorOverlay ? RAIL : ins) : canvasCol)).join(' ');
     const row = (center: string) => names.map((n) => (n === 'canvas' ? center : n)).join(' ');
     const top = names.map((n) => (n === 'nav' ? 'nav' : 'top')).join(' ');
-    return { cols, areas: `'${top}' '${row('canvas')}' '${row(has.bottom ? 'bottom' : 'canvas')}'` };
-  }, [has.navigation, has.explorer, has.inspector, has.bottom, navigationDrawer, inspectorOverlay, navigationWidth, tabControl]);
+    const rows = [...(topless ? [] : [`'${top}'`]), `'${row('canvas')}'`, `'${row(has.bottom ? 'bottom' : 'canvas')}'`];
+    return { cols, areas: rows.join(' '), next: has.explorer ? 'explorer' : 'canvas' };
+  }, [navigationColumn, has.explorer, has.inspector, has.bottom, inspectorOverlay, navigationWidth, tabControl, immersive, compact, topless]);
 
   // Transición espacial: los rieles se abren y se cierran como materia, no aparecen.
   // El contenido de la región se queda montado y con su ancho final (no se reescribe
   // el texto en cada fotograma); sólo pasa a riel cuando la columna ya se ha cerrado.
   const [explorerShown, setExplorerShown] = useState(explorerOpen);
   const [inspectorShown, setInspectorShown] = useState(inspectorOpen);
-  const tracks = useSprings([explorerTarget, inspectorTarget], ([ex, ins]) => {
+  const tracks = useSprings([explorerTarget, inspectorTarget, navigationTarget], ([ex, ins, nav]) => {
     const el = layoutEl.current;
     if (!el) return;
-    el.style.setProperty('--nx-frame-cols', grid.cols(ex!, ins!));
+    el.style.setProperty('--nx-frame-cols', grid.cols(ex!, ins!, nav!));
+    el.style.setProperty('--nx-navigation-reveal', Math.min(1, Math.max(0, nav! / Math.max(1, navigationWidth))).toFixed(3));
     const reveal = (w: number, full: number) => Math.min(1, Math.max(0, (w - RAIL) / Math.max(1, full - RAIL))).toFixed(3);
     el.style.setProperty('--nx-explorer-reveal', reveal(ex!, explorerWidth));
     el.style.setProperty('--nx-inspector-reveal', reveal(ins!, inspectorWidth + (tabControl ? RAIL : 0)));
@@ -300,35 +333,48 @@ export function NexFrame({
       delete el.dataset.nxMorphing;
       setExplorerShown(explorerOpenRef.current);
       setInspectorShown(inspectorOpenRef.current);
+      setNavigationShown(navigationOpenRef.current);
     }
   }, 0.5);
+  const navigationOpenRef = useRef(navigationRevealed);
+  navigationOpenRef.current = navigationRevealed;
   const explorerOpenRef = useRef(explorerOpen);
   explorerOpenRef.current = explorerOpen;
   const inspectorOpenRef = useRef(inspectorOpen);
   inspectorOpenRef.current = inspectorOpen;
-  const previousOpen = useRef({ explorer: explorerOpen, inspector: inspectorOpen });
+  const previousOpen = useRef({ explorer: explorerOpen, inspector: inspectorOpen, navigation: navigationRevealed });
   useIsoLayoutEffect(() => {
     const el = layoutEl.current;
-    const toggled = previousOpen.current.explorer !== explorerOpen || previousOpen.current.inspector !== inspectorOpen;
-    previousOpen.current = { explorer: explorerOpen, inspector: inspectorOpen };
-    const animate = toggled && el && canAnimate(level, preference) && root.current?.dataset.nxInput !== 'keyboard';
+    const navigationToggled = previousOpen.current.navigation !== navigationRevealed;
+    const toggled = previousOpen.current.explorer !== explorerOpen || previousOpen.current.inspector !== inspectorOpen || navigationToggled;
+    previousOpen.current = { explorer: explorerOpen, inspector: inspectorOpen, navigation: navigationRevealed };
+    // La navegación inmersiva se transforma también desde el teclado: su botón no es un riel que salte.
+    const animate = toggled && el && canAnimate(level, preference) && (navigationToggled || root.current?.dataset.nxInput !== 'keyboard');
     if (explorerOpen) setExplorerShown(true);
     if (inspectorOpen) setInspectorShown(true);
+    if (navigationRevealed) setNavigationShown(true);
     if (animate) {
       // React acaba de escribir el destino: se repone el estado visual actual antes de pintar.
-      const [ex, ins] = tracks.values();
-      el.style.setProperty('--nx-frame-cols', grid.cols(ex!, ins!));
+      const [ex, ins, nav] = tracks.values();
+      el.style.setProperty('--nx-frame-cols', grid.cols(ex!, ins!, nav!));
       el.dataset.nxMorphing = '';
-      tracks.to([explorerTarget, inspectorTarget], [morphSpring('spatial'), morphSpring('spatial')]);
+      tracks.to([explorerTarget, inspectorTarget, navigationTarget], [morphSpring('spatial'), morphSpring('spatial'), morphSpring('spatial')]);
     } else {
-      tracks.jump([explorerTarget, inspectorTarget]);
+      tracks.jump([explorerTarget, inspectorTarget, navigationTarget]);
+      if (!navigationRevealed) setNavigationShown(false);
     }
-  }, [explorerTarget, inspectorTarget, grid]);
+  }, [explorerTarget, inspectorTarget, navigationTarget, grid]);
 
+  // Quién tenía el foco al abrir la navegación inmersiva: lo recupera al retraerla con Escape.
+  const returnFocus = useRef<HTMLElement | null>(null);
   const closeOverlays = (restore: boolean) => {
     if (navigationOpen) {
       setNavigationOpen(false);
       if (restore) navToggle.current?.focus();
+    }
+    if (navigationRevealed) {
+      setImmersiveOpen(false);
+      if (restore) returnFocus.current?.focus({ preventScroll: true });
     }
     if (inspectorOverlay && inspectorOpen) {
       setInspectorOpen(false);
@@ -339,6 +385,12 @@ export function NexFrame({
   useEffect(() => {
     if (navigationOpen) document.getElementById(`${id}-navigation`)?.focus();
   }, [navigationOpen, id]);
+  useEffect(() => {
+    if (!navigationRevealed) return;
+    const active = document.activeElement;
+    returnFocus.current = active instanceof HTMLElement && active !== document.body ? active : null;
+    document.getElementById(`${id}-navigation`)?.focus({ preventScroll: true });
+  }, [navigationRevealed, id]);
 
   const heightValue = height === 'viewport' ? '100dvh' : height === 'fill' ? '100%' : typeof height === 'number' ? `${height}px` : height;
 
@@ -370,6 +422,7 @@ export function NexFrame({
       data-nx-material="clear"
       data-nx-quiet=""
       data-region={props.region}
+      data-nx-navigation-toggle={props.region === 'navigation' ? '' : undefined}
       data-nx-icon-only=""
       data-nx-density="compact"
       aria-label={props.label}
@@ -394,11 +447,20 @@ export function NexFrame({
         data-nx-layout={layout}
         data-nx-density={density ?? defaults.density}
         data-navigation-open={navigationOpen && navigationDrawer ? '' : undefined}
+        data-nx-navigation={immersive ? 'immersive' : undefined}
+        data-nx-navigation-revealed={navigationRevealed ? '' : undefined}
+        data-nx-navigation-column={immersive && navigationColumn ? grid.next : undefined}
+        data-nx-topless={topless ? '' : undefined}
         data-inspector-open={has.inspector && inspectorOpen ? '' : undefined}
         data-inspector-overlay={inspectorOverlay ? '' : undefined}
         data-inspector-control={has.inspector ? inspectorControl : undefined}
         data-nx-space={space}
-        onPointerDownCapture={() => { if (root.current) root.current.dataset.nxInput = 'pointer'; }}
+        onPointerDownCapture={(e) => {
+          if (root.current) root.current.dataset.nxInput = 'pointer';
+          // Inmersiva: pulsar fuera de la navegación (y fuera de su botón) la retrae; el gesto sigue su curso.
+          const target = e.target as Element;
+          if (navigationRevealed && !targets.navigation?.contains(target) && !target.closest?.('[data-nx-navigation-toggle]')) setImmersiveOpen(false);
+        }}
         onKeyDownCapture={(e) => {
           if (root.current) root.current.dataset.nxInput = 'keyboard';
           if (e.key === 'Escape') closeOverlays(true);
@@ -409,7 +471,7 @@ export function NexFrame({
           className="nx-frame__layout"
           style={{
             '--nx-frame-cols': grid.cols(explorerTarget, inspectorTarget), '--nx-frame-areas': grid.areas,
-            '--nx-explorer-w': `${explorerWidth}px`, '--nx-inspector-w': `${inspectorWidth}px`,
+            '--nx-explorer-w': `${explorerWidth}px`, '--nx-inspector-w': `${inspectorWidth}px`, '--nx-navigation-w': `${navigationWidth}px`,
           } as CSSProperties}
         >
           <div
@@ -419,18 +481,25 @@ export function NexFrame({
             data-nx-role="surface"
             role={has.navigation ? navigationRole : undefined}
             aria-label={has.navigation ? navigationLabel : undefined}
-            tabIndex={navigationDrawer && navigationOpen ? -1 : undefined}
+            tabIndex={(navigationDrawer && navigationOpen) || navigationRevealed ? -1 : undefined}
+            inert={immersive && !navigationRevealed ? true : undefined}
+            aria-hidden={immersive && !navigationRevealed ? true : undefined}
             data-empty={empty('navigation')}
             data-nexframe-region="navigation"
             onClick={(e) => {
               if (navigationOpen && (e.target as Element).closest('a[href]')) setNavigationOpen(false);
+              if (navigationRevealed && (e.target as Element).closest('a[href]')) setImmersiveOpen(false);
             }}
           >
             {navigation}
           </div>
-          <header className={cx(regionClass, 'nx-frame__top')} data-nx-role="surface" data-nx-material="raised">
+          <header className={cx(regionClass, 'nx-frame__top')} data-nx-role="surface" data-nx-material="raised" data-empty={topless ? '' : undefined}>
             <div className="nx-frame__identity-row">
-              {has.navigation && toggleButton({ region: 'navigation', label: `Abrir ${navigationLabel.toLowerCase()}`, icon: 'menu', expanded: navigationOpen && navigationDrawer, controls: `${id}-navigation`, onClick: () => setNavigationOpen((v) => !v) })}
+              {has.navigation && toggleButton({
+                region: 'navigation', label: `${(immersive ? navigationRevealed : navigationOpen && navigationDrawer) ? 'Ocultar' : 'Abrir'} ${navigationLabel.toLowerCase()}`, icon: 'menu',
+                expanded: immersive ? navigationRevealed : navigationOpen && navigationDrawer, controls: `${id}-navigation`,
+                onClick: () => (immersive ? setImmersiveOpen(!navigationRevealed) : setNavigationOpen((v) => !v)),
+              })}
               <div ref={refs.identity} className="nx-frame__identity" data-empty={empty('identity')} data-nexframe-region="identity">{identity}</div>
               <div ref={refs.heading} className="nx-frame__heading" data-empty={empty('heading')} data-nexframe-region="heading">{heading}</div>
               <div className="nx-frame__end">
