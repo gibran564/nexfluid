@@ -2,6 +2,12 @@
 
 Versiones de `@nexfluid/{foundation,core,components,sheets,react}`. Los cinco paquetes comparten versión y se fijan entre sí con versión exacta.
 
+## Sin publicar
+
+### Corregido
+
+- `NexFrame` · navegación inmersiva: la transformación ya no recompone el contenido del lienzo en cada fotograma. Durante la animación, el contenido conserva el ancho de su lado ancho, el lienzo lo recorta y lienzo y navegación se componen en su propia capa. El contenido se recompone una sola vez: al terminar de abrir o al empezar a cerrar. Medido en NexCode (Nextudio) con una aplicación Swing activa en un equipo lento: la tarea larga inicial baja de 480–700 ms a 164 ms y la columna pasa de 2–4 pasos a 14.
+
 ## 0.11.0 — 2026-11-29
 
 Navegación inmersiva para superficies de trabajo. Compatible hacia atrás con 0.10.0: sólo añade props opcionales y estilos bajo atributos nuevos; `NexFrame` sin `navigationMode` se pinta y se comporta igual. Origen: NexCode (Nextudio), un IDE a pantalla completa que debe poder revelar la navegación global de la aplicación sin perder su composición.
