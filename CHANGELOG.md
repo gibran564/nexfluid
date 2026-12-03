@@ -6,6 +6,17 @@ Versiones de `@nexfluid/{foundation,core,components,sheets,react}`. Los cinco pa
 
 ### Añadido
 
+- **`NexToaster` + `nexToast()`** (nuevo; no cambia nada existente). Avisos
+  pasajeros en una esquina (`placement`: `top|bottom` × `start|center|end`),
+  apilados: el más nuevo junto a la esquina y los anteriores recogidos detrás
+  como un mazo (`peek`), que se despliega con el puntero o el foco. Duración
+  según el tono (`danger` se queda hasta cerrarlo; `warning` dura el doble),
+  pausada mientras está desplegado o la pestaña oculta; `limit` cierra los más
+  viejos. Botón de acción opcional, reemplazo por `id` («Guardando…» →
+  «Guardado»), `role="status"`/`role="alert"`, capa superior
+  (`--nx-layer-toast`, que ya existía sin componente) y sin animación con
+  movimiento reducido. También `dismissNexToast()`, `useNexToast()` y
+  `NEX_TOAST_DURATIONS`. Origen: los avisos de la caja V3.
 - **NexSheets · `columnLabels`** (propuesta; por defecto no cambia). Qué muestra
   el encabezado de una columna con nombre (`headers`): `both` (letra y nombre,
   como hasta ahora), `name` (sólo el nombre; la letra queda en `aria-label`) o

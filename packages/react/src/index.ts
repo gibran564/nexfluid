@@ -76,6 +76,8 @@ export type { NexSide, NexAlign, FloatingPlacement } from '@nexfluid/components'
 export { NexInk, matchesShortcut } from './ink.tsx';
 export type { NexInkProps, NexInkAdapter, NexInkCommand, NexInkSelection, NexInkState } from './ink.tsx';
 export { NexMenu, NexCommandMenu } from './menu.tsx';
+export { NexToaster, nexToast, dismissNexToast, useNexToast, NEX_TOAST_DURATIONS } from './toast.tsx';
+export type { NexToasterProps, NexToastOptions, NexToastItem, NexToastPlacement } from './toast.tsx';
 export type { NexMenuProps, NexMenuItem, NexCommandMenuProps } from './menu.tsx';
 export { NexFlow, NexEditorialBlock, useNexFlow } from './flow.tsx';
 export type { NexFlowProps, NexEditorialBlockProps, NexEditorialBlockState, NexFlowMode, NexFlowController } from './flow.tsx';
