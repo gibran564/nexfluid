@@ -66,6 +66,8 @@ kbd { display: inline-flex; align-items: center; min-height: 20px; padding: 0 7p
 }
 .doc-stage[data-padded] { padding: clamp(22px, 5vw, 56px); }
 .doc-stage:not([data-padded]) > * { flex: 1; }
+/* Un NexFrame es contenedor de tamaño (container-type: inline-size): sin ancho propio, en la fila flexible mediría 0. */
+.doc-stage > .nx-frame { flex: 1 1 100%; min-width: 0; }
 
 /* ---- Controles del inspector ---- */
 .doc-controls { display: grid; gap: 16px; padding: 18px 18px 28px; }

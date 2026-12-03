@@ -1,0 +1,137 @@
+[
+  {
+    "vista": "amplio",
+    "errores": [],
+    "lienzo": {
+      "antes": 1600,
+      "abierto": 1352,
+      "xAbierto": 248,
+      "despues": 1600
+    },
+    "fotogramas": 39,
+    "columnaPrimerFotograma": 1.1,
+    "columnaFinal": 247.9,
+    "monotona": true,
+    "revelada": true,
+    "focoEnNavegacion": true,
+    "estado": {
+      "value": "print(\"estado sin guardar\")",
+      "selection": [
+        7,
+        13
+      ],
+      "probe": "mismo-nodo"
+    },
+    "desbordaPagina": false,
+    "cerradaConEscape": true,
+    "focoDevuelto": true
+  },
+  {
+    "vista": "amplio-reducido",
+    "errores": [],
+    "lienzo": {
+      "antes": 1600,
+      "abierto": 1352,
+      "xAbierto": 248,
+      "despues": 1600
+    },
+    "fotogramas": 53,
+    "columnaPrimerFotograma": 248,
+    "columnaFinal": 248,
+    "monotona": true,
+    "revelada": true,
+    "focoEnNavegacion": true,
+    "estado": {
+      "value": "print(\"estado sin guardar\")",
+      "selection": [
+        7,
+        13
+      ],
+      "probe": "mismo-nodo"
+    },
+    "desbordaPagina": false,
+    "cerradaConEscape": true,
+    "focoDevuelto": true
+  },
+  {
+    "vista": "escritorio",
+    "errores": [],
+    "lienzo": {
+      "antes": 584,
+      "abierto": 360,
+      "xAbierto": 248,
+      "despues": 584
+    },
+    "fotogramas": 50,
+    "columnaPrimerFotograma": 1.1,
+    "columnaFinal": 247.9,
+    "monotona": true,
+    "revelada": true,
+    "focoEnNavegacion": true,
+    "estado": {
+      "value": "print(\"estado sin guardar\")",
+      "selection": [
+        7,
+        13
+      ],
+      "probe": "mismo-nodo"
+    },
+    "desbordaPagina": false,
+    "cerradaConEscape": true,
+    "focoDevuelto": true
+  },
+  {
+    "vista": "tableta",
+    "errores": [],
+    "lienzo": {
+      "antes": 598,
+      "abierto": 360,
+      "xAbierto": 248,
+      "despues": 598
+    },
+    "fotogramas": 46,
+    "columnaPrimerFotograma": 1.1,
+    "columnaFinal": 247.9,
+    "monotona": true,
+    "revelada": true,
+    "focoEnNavegacion": true,
+    "estado": {
+      "value": "print(\"estado sin guardar\")",
+      "selection": [
+        7,
+        13
+      ],
+      "probe": "mismo-nodo"
+    },
+    "desbordaPagina": false,
+    "cerradaConEscape": true,
+    "focoDevuelto": true
+  },
+  {
+    "vista": "movil",
+    "errores": [],
+    "lienzo": {
+      "antes": 298,
+      "abierto": 298,
+      "xAbierto": 248,
+      "despues": 298
+    },
+    "fotogramas": 50,
+    "columnaPrimerFotograma": 1.1,
+    "columnaFinal": 247.9,
+    "monotona": true,
+    "revelada": true,
+    "focoEnNavegacion": true,
+    "estado": {
+      "value": "print(\"estado sin guardar\")",
+      "selection": [
+        7,
+        13
+      ],
+      "probe": "mismo-nodo"
+    },
+    "desbordaPagina": false,
+    "cerradaConEscape": true,
+    "focoDevuelto": true
+  }
+]

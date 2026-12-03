@@ -2,7 +2,29 @@
 
 Versiones de `@nexfluid/{foundation,core,components,sheets,react}`. Los cinco paquetes comparten versión y se fijan entre sí con versión exacta.
 
-## Sin publicar
+## 0.11.1 — 2026-11-29
+
+Corrección de 0.11.0, que no llegó a publicarse en npm: 0.11.1 la sustituye con el mismo contenido más esta corrección. Compatible hacia atrás con 0.10.0.
+
+### Corregido
+
+- `NexFrame` · navegación inmersiva: la transformación ya no recompone el contenido del lienzo en cada fotograma. Durante la animación, el contenido conserva el ancho de su lado ancho, el lienzo lo recorta y lienzo y navegación se componen en su propia capa. El contenido se recompone una sola vez: al terminar de abrir o al empezar a cerrar. Medido en NexCode (Nextudio) con una aplicación Swing activa en un equipo lento: la tarea larga inicial baja de 480–700 ms a 164 ms y la columna pasa de 2–4 pasos a 14.
+
+## 0.11.0 — 2026-11-29
+
+Navegación inmersiva para superficies de trabajo. Compatible hacia atrás con 0.10.0: sólo añade props opcionales y estilos bajo atributos nuevos; `NexFrame` sin `navigationMode` se pinta y se comporta igual. Origen: NexCode (Nextudio), un IDE a pantalla completa que debe poder revelar la navegación global de la aplicación sin perder su composición.
+
+### Añadido
+
+- **`NexFrame` · `navigationMode="immersive"`** con `navigationOpen`, `defaultNavigationOpen` y `onNavigationOpenChange`. La navegación empieza retraída (inerte, oculta a la tecnología de apoyo y fuera de la rejilla). Al abrirse, el marco se transforma: la columna crece con la misma física «spatial» que el explorador y el inspector, la región vecina absorbe el hueco entre columnas en proporción (sin saltos) y el lienzo no se remonta. Bajo 760 px el lienzo conserva el ancho del marco y se desplaza en lugar de comprimirse. Escape (devuelve el foco a quien lo tenía), pulsar fuera de la navegación o seguir uno de sus enlaces la retraen; los controles propios de la superficie se marcan con `data-nx-navigation-toggle` para no contar como «fuera». Sin identidad, título, acciones, herramientas ni filtros no se pinta barra superior (`data-nx-topless`); con barra, su botón de navegación controla el estado inmersivo. Respeta `prefers-reduced-motion` y `motion="none"`.
+
+## 0.10.0 — 2026-11-25
+
+Edición de figuras no destructiva y dos correcciones de shells de aplicación. Compatible hacia atrás con 0.9.0: sólo añade la exportación `@nexfluid/react/image` y estilos nuevos. Origen: Image Focus de NexBook (Nextudio), que necesitaba recortar, ajustar y anotar figuras conservando el original.
+
+### Añadido
+
+- **`NexImageEditor`** (`@nexfluid/react/image`). Editor raster local y no destructivo: recibe un `Blob` autorizado por la aplicación y devuelve el derivado más la versión 1 de las operaciones (recorte normalizado, giro de 90°, volteos, brillo, contraste, saturación, escala de grises, ancho de salida y hasta 40 marcas: flechas, etiquetas y rectángulos). Siempre vuelve a renderizar desde el original, también al reanudar. Historial de 40 cambios, recorte por arrastre o por porcentajes, marcas con puntero, táctil o teclado y exportación PNG, JPEG o WebP. Límites: 25 MB de entrada, 24 megapíxeles tras decodificar, 960 px de vista previa y 4096 px de salida. Canvas 2D sin dependencias; no acepta URLs ni SVG. Modelo puro exportado (`normalizeImageEdits`, `imageGeometry`, `centeredImageCrop`…). Guía en `docs/NEXIMAGE-EDITOR.md`.
 
 ### Añadido
 
@@ -147,7 +169,7 @@ Versiones de `@nexfluid/{foundation,core,components,sheets,react}`. Los cinco pa
   repite `data-nx-theme`, `data-nx-direction` y `data-nx-density` del
   proveedor más cercano. `useNex()` expone `theme` y `direction` heredados.
 
-## 0.9.0 — preparada el 2026-11-20 (sin publicar)
+## 0.9.0 — 2026-11-20
 
 Navegación de aplicación: el riel lateral compacto, sus rótulos y los iconos de destino. Compatible hacia atrás con 0.8.0: sólo añade exportaciones y props opcionales; `NexNav` sin las props nuevas se pinta igual. Origen: la barra lateral de Nextudio (`AppSidebar`), que mantenía su propio sistema de iconos, rótulos y estados y ocultaba los iconos al expandirse.
 

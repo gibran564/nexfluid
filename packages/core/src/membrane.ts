@@ -139,8 +139,9 @@ export function liquidCapsule(start: number, end: number, h: number, pinch = 0, 
   // El cuello sólo cabe en el tramo recto de cada lado (`len/2 − r`): sin él (una gota tan ancha
   // como larga, p. ej. en una lista vertical ancha) las curvas del cuello bajaban casi en vertical
   // y se veía una hendidura en vez de una cintura. Se limita a la mitad de ese tramo.
+  // Sin grosor no hay cuello: con h = 0 (anfitrión oculto) la proporción sería 0/0 = NaN.
   const straight = Math.max(0, len / 2 - r);
-  const neck = Math.min(Math.min(0.85, Math.max(0, pinch)) * (h / 2) * Math.min(1, len / (h * 2.5)), straight * 0.5);
+  const neck = h > 0 ? Math.min(Math.min(0.85, Math.max(0, pinch)) * (h / 2) * Math.min(1, len / (h * 2.5)), straight * 0.5) : 0;
   const top = offset;
   const bottom = offset + h;
   const mid = (a + b) / 2;
