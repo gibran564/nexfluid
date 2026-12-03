@@ -426,3 +426,12 @@ describe('NexButton · zona cromática con la membrana dibujada', () => {
     expect([hit('original'), hit('membrana'), hit('anulada'), hit('quieta')]).toEqual([null, 'membrane', null, null]);
   });
 });
+
+describe('NexProvider · membraneShadow', () => {
+  it('sin la opción no cambia nada; con `box` lo marca en la raíz', () => {
+    render(<><NexProvider><NexButton>Uno</NexButton></NexProvider><NexProvider membraneShadow="box"><NexButton>Dos</NexButton></NexProvider></>);
+    const raices = $$('.nx-root');
+    expect(raices[0]!.hasAttribute('data-nx-membrane-shadow')).toBe(false);
+    expect(raices[1]!.getAttribute('data-nx-membrane-shadow')).toBe('box');
+  });
+});

@@ -32,6 +32,8 @@ export type NexHitArea = 'box' | 'membrane';
 export type NexRadius = 'none' | 'sm' | 'md' | 'lg' | 'pill';
 /** Curva de la esquina de los controles: `round` (arco de círculo) o `squircle` (superelipse). */
 export type NexCorner = 'round' | 'squircle';
+/** Cómo proyectan sombra las membranas en SVG: `filter` (original) o `box` (CSS, sin filtro). */
+export type NexMembraneShadow = 'filter' | 'box';
 
 const RADIUS: Record<NexRadius, string> = { none: '0px', sm: '6px', md: '10px', lg: '16px', pill: '9999px' };
 // `smoothing` de la membrana equivalente a cada `corner-shape` de CSS: round = exponente 2,
@@ -102,6 +104,13 @@ export interface NexProviderProps {
   radius?: NexRadius;
   /** Curva de la esquina de los controles. Sin ella, la de la dirección (`round`). Ver `NexCorner`. */
   corner?: NexCorner;
+  /**
+   * Sombra de las membranas dibujadas en SVG (NexSurface, NexMorph). `filter` (por defecto, la
+   * original): `drop-shadow` sobre el SVG, sigue al abombamiento. `box`: `box-shadow` CSS de la
+   * caja y el SVG sin filtro. Para WebKitGTK, que con filtros sobre SVG compuestos por GPU deja
+   * rectángulos negros y rastros al repintar.
+   */
+  membraneShadow?: NexMembraneShadow;
   /** Pinta el fondo del tema (para islas y páginas completas). */
   canvas?: boolean;
   className?: string;
@@ -125,7 +134,7 @@ function shapeVars(radius?: NexRadius, corner?: NexCorner): CSSProperties {
  * subárbol. Es un `<div class="nx-root">`; puede anidarse (islas con otro tema).
  * Sin proveedor, los componentes usan `comfortable` y `subtle`.
  */
-export function NexProvider({ theme, direction, density = 'comfortable', motion = 'subtle', reducedMotion = 'system', liquid, hitArea, radius, corner, canvas, className, style, children }: NexProviderProps) {
+export function NexProvider({ theme, direction, density = 'comfortable', motion = 'subtle', reducedMotion = 'system', liquid, hitArea, radius, corner, membraneShadow, canvas, className, style, children }: NexProviderProps) {
   const [preference] = useState<MotionPreference | null>(() =>
     typeof window === 'undefined' ? null : createMotionPreference(reducedMotion),
   );
@@ -145,6 +154,7 @@ export function NexProvider({ theme, direction, density = 'comfortable', motion 
         data-nx-density={density}
         data-nx-motion-pref={reducedMotion === 'system' ? undefined : reducedMotion}
         data-nx-canvas={canvas ? '' : undefined}
+        data-nx-membrane-shadow={membraneShadow}
       >
         {children}
       </div>

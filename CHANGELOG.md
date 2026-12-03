@@ -6,6 +6,14 @@ Versiones de `@nexfluid/{foundation,core,components,sheets,react}`. Los cinco pa
 
 ### Añadido
 
+- **`NexProvider` · `membraneShadow="box"`** (propuesta; por defecto no
+  cambia). Las membranas en SVG (NexSurface, NexMorph) proyectan su sombra con
+  `filter: drop-shadow`. En WebKitGTK con composición por GPU eso deja
+  rectángulos negros al repintar (vistos en la caja V3 al mover el foco entre
+  campos y botones; desaparecen sin el filtro) y rastros al achicar un panel.
+  Con `box`, la sombra es la `box-shadow` CSS de la caja y el SVG va sin
+  filtro: no sigue los pocos píxeles del abombamiento. Nuevo tipo
+  `NexMembraneShadow`.
 - **`NexToaster` + `nexToast()`** (nuevo; no cambia nada existente). Avisos
   pasajeros en una esquina (`placement`: `top|bottom` × `start|center|end`),
   apilados: el más nuevo junto a la esquina y los anteriores recogidos detrás
