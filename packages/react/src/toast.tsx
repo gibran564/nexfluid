@@ -15,12 +15,14 @@
  *   diálogo lo tapa, y no toma el foco.
  * - Accesible: cada aviso es `role="status"` (cortés) o `role="alert"` si es `danger`, y su
  *   botón de cerrar tiene nombre. El color nunca es la única señal: cada tono lleva su icono.
- * - Movimiento: transiciones con las curvas de NexFluid; sin ellas con movimiento reducido.
+ * - Es una membrana (NexSurface): se abomba hacia el puntero como un botón. Entra como una gota
+ *   que crece desde su icono y sale encogiéndose hacia él. Sin nada de eso con movimiento reducido.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { cx, type NexTone } from '@nexfluid/components';
-import type { IconName } from '@nexfluid/foundation';
+import { ICONS, type IconName } from '@nexfluid/foundation';
 import { NexIcon } from './icon.tsx';
+import { NexSurface } from './surface.tsx';
 
 export type NexToastPlacement = 'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end';
 
@@ -30,6 +32,8 @@ export interface NexToastOptions {
   tone?: NexTone;
   title: ReactNode;
   description?: ReactNode;
+  /** El icono: un nombre de NexIcon, cualquier nodo, o `null` para ninguno. Por defecto, el del tono. */
+  icon?: IconName | ReactNode | null;
   /** Un botón dentro del aviso. Al pulsarlo el aviso se cierra (salvo `keepOpen`). */
   action?: { label: ReactNode; onClick: () => void; keepOpen?: boolean };
   /** ms en pantalla. `0` o `Infinity`: hasta cerrarlo. Por defecto según el tono. */
@@ -207,10 +211,9 @@ interface ToastProps {
 }
 
 function Toast({ item, index, front, y, scale, hidden, collapsedHeight, paused, closeLabel, onMeasure }: ToastProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inner = useRef<HTMLDivElement>(null);
-  const [entered, setEntered] = useState(false);
+  const inner = useRef<HTMLElement>(null);
   const { id, tone, title, description, action, dismissible, leaving } = item;
+  const icon = item.icon === undefined ? TONE_ICONS[tone] : item.icon;
   const duration = item.duration ?? NEX_TOAST_DURATIONS[tone];
   const sticky = !duration || !Number.isFinite(duration);
 
@@ -225,12 +228,6 @@ function Toast({ item, index, front, y, scale, hidden, collapsedHeight, paused, 
     ro.observe(el);
     return () => ro.disconnect();
   }, [id, onMeasure]);
-
-  // Entrada: un cuadro después de montar, para que la transición tenga de dónde partir.
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => setEntered(true));
-    return () => cancelAnimationFrame(raf);
-  }, []);
 
   // Cuenta atrás que se pausa (desplegado o pestaña oculta) y sigue donde quedó.
   const left = useRef(duration);
@@ -257,18 +254,29 @@ function Toast({ item, index, front, y, scale, hidden, collapsedHeight, paused, 
 
   return (
     <div
-      ref={ref}
       className="nx-toast"
       data-nx-tone={tone}
-      data-state={leaving ? 'leaving' : entered ? 'open' : 'entering'}
+      data-state={leaving ? 'leaving' : 'open'}
       data-front={front || undefined}
       data-collapsed={collapsedHeight !== undefined || undefined}
       aria-hidden={hidden || (collapsedHeight !== undefined && !front) ? true : undefined}
       inert={hidden || undefined}
       style={style}
     >
-      <div ref={inner} className="nx-toast__inner" role={tone === 'danger' ? 'alert' : 'status'} aria-atomic="true">
-        <span className="nx-toast__icon" aria-hidden="true"><NexIcon name={TONE_ICONS[tone]} size={18} /></span>
+      <NexSurface
+        ref={inner}
+        className="nx-toast__inner"
+        material="raised"
+        interactive={!leaving}
+        live="engaged"
+        ariaRole={tone === 'danger' ? 'alert' : 'status'}
+        aria-atomic="true"
+      >
+        {icon != null && icon !== false && (
+          <span className="nx-toast__icon" aria-hidden="true">
+            {typeof icon === 'string' && icon in ICONS ? <NexIcon name={icon as IconName} size={18} /> : icon}
+          </span>
+        )}
         <div className="nx-toast__body">
           <div className="nx-toast__title">{title}</div>
           {description != null && <div className="nx-toast__description">{description}</div>}
@@ -283,7 +291,7 @@ function Toast({ item, index, front, y, scale, hidden, collapsedHeight, paused, 
             <NexIcon name="close" size={14} />
           </button>
         )}
-      </div>
+      </NexSurface>
     </div>
   );
 }

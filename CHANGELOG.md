@@ -15,7 +15,10 @@ Versiones de `@nexfluid/{foundation,core,components,sheets,react}`. Los cinco pa
   viejos. Botón de acción opcional, reemplazo por `id` («Guardando…» →
   «Guardado»), `role="status"`/`role="alert"`, capa superior
   (`--nx-layer-toast`, que ya existía sin componente) y sin animación con
-  movimiento reducido. También `dismissNexToast()`, `useNexToast()` y
+  movimiento reducido. Cada aviso es una membrana (NexSurface) que se abomba
+  hacia el puntero como un botón, entra como una gota que crece desde su icono
+  y sale encogiéndose hacia él; `icon` acepta un nombre de NexIcon, cualquier
+  nodo o `null`. También `dismissNexToast()`, `useNexToast()` y
   `NEX_TOAST_DURATIONS`. Origen: los avisos de la caja V3.
 - **NexSheets · `columnLabels`** (propuesta; por defecto no cambia). Qué muestra
   el encabezado de una columna con nombre (`headers`): `both` (letra y nombre,

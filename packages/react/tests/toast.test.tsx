@@ -64,10 +64,10 @@ describe('NexToaster', () => {
     act(() => { region.dispatchEvent(new PointerEvent('pointerover', { bubbles: true })); });
     act(() => { region.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); });
     advance(5000);
-    expect(toasts()[0]!.dataset.state).not.toBe('leaving');
+    expect(toasts()[0]!.dataset.state).toBe('open');
     act(() => { region.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); });
     advance(300);
-    expect(toasts()[0]!.dataset.state).not.toBe('leaving');
+    expect(toasts()[0]!.dataset.state).toBe('open');
     advance(200);
     expect(toasts()[0]!.dataset.state).toBe('leaving');
   });
@@ -104,5 +104,29 @@ describe('NexToaster', () => {
     act(() => { nexToast({ tone: 'warning', title: 'Poco cambio', description: 'Quedan $40', action: { label: 'Ver', onClick: () => {} } }); });
     const result = await axe.run(container, { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } } });
     expect(result.violations.map((v) => v.id)).toEqual([]);
+  });
+});
+
+describe('NexToaster · icono', () => {
+  it('usa el del tono, otro de NexIcon, un nodo propio o ninguno', () => {
+    vi.useFakeTimers();
+    const div = document.createElement('div');
+    document.body.append(div);
+    const r = createRoot(div);
+    act(() => r.render(<NexToaster />));
+    act(() => {
+      nexToast({ id: 'a', title: 'Tono', tone: 'success', duration: 0 });
+      nexToast({ id: 'b', title: 'Otro', icon: 'bell', duration: 0 });
+      nexToast({ id: 'c', title: 'Propio', icon: <b className="mio">$</b>, duration: 0 });
+      nexToast({ id: 'd', title: 'Ninguno', icon: null, duration: 0 });
+    });
+    const de = (t: string) => Array.from(div.querySelectorAll<HTMLElement>('.nx-toast')).find((e) => e.textContent?.includes(t))!;
+    expect(de('Tono').querySelector('.nx-toast__icon svg')).not.toBeNull();
+    expect(de('Otro').querySelector('.nx-toast__icon svg')).not.toBeNull();
+    expect(de('Propio').querySelector('.nx-toast__icon .mio')).not.toBeNull();
+    expect(de('Ninguno').querySelector('.nx-toast__icon')).toBeNull();
+    act(() => { dismissNexToast(); vi.runAllTimers(); });
+    act(() => r.unmount());
+    div.remove();
   });
 });
