@@ -17,6 +17,8 @@ export { NexIcon } from './icon.tsx';
 export type { NexIconProps } from './icon.tsx';
 export { NexButton, NexIconButton } from './button.tsx';
 export type { NexButtonProps, NexIconButtonProps } from './button.tsx';
+export { NexButtonGroup } from './button-group.tsx';
+export type { NexButtonGroupProps } from './button-group.tsx';
 export { NexBadge } from './badge.tsx';
 export type { NexBadgeProps } from './badge.tsx';
 export {

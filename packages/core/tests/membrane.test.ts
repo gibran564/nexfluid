@@ -84,4 +84,15 @@ describe('gota líquida (indicador)', () => {
   it('vertical intercambia ejes y acepta start > end', () => {
     assert.equal(liquidCapsule(50, 10, 20, 0, { vertical: true }).startsWith('M0 20'), true);
   });
+  it('radii: cada esquina con su radio (0 = esquina recta, para grupos de botones)', () => {
+    const opts = { radius: 10, radii: [0, 10, 10, 0] as const, smoothing: 0 };
+    const pts = membraneOutline(100, 40, opts);
+    assert.equal(pts.length, MEMBRANE_POINTS());
+    // Las esquinas izquierdas quedan en el vértice; las derechas, redondeadas.
+    assert.ok(pts.some(([x, y]) => x === 0 && y === 0));
+    assert.ok(pts.some(([x, y]) => x === 0 && y === 40));
+    assert.ok(!pts.some(([x, y]) => x === 100 && y === 0));
+    // Sin `radii`, igual que antes.
+    assert.deepEqual(membraneOutline(100, 40, { radius: 10, smoothing: 0 }), membraneOutline(100, 40, { radius: 10, radii: [10, 10, 10, 10], smoothing: 0 }));
+  });
 });

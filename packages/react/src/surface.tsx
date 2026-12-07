@@ -77,7 +77,7 @@ function placeZone(node: HTMLElement, x: number, y: number, w: number, h: number
   node.style.setProperty('--nx-zone-ray', `${Math.hypot(Math.max(x, w - x), Math.max(y, h - y))}px`);
 }
 
-type Geometry = { radius: number; smoothing: number; pull: number; push: number };
+type Geometry = { radius: number; radii?: [number, number, number, number]; smoothing: number; pull: number; push: number };
 
 function readGeometry(el: HTMLElement): Geometry {
   const cs = getComputedStyle(el);
@@ -85,7 +85,11 @@ function readGeometry(el: HTMLElement): Geometry {
     const v = parseFloat(cs.getPropertyValue(name));
     return Number.isFinite(v) ? v : fallback;
   };
-  return { radius: n('--nx-r', 16), smoothing: n('--nx-smooth', 0.8), pull: n('--nx-pull', 0), push: n('--nx-push', 0) };
+  const radius = n('--nx-r', 16);
+  // Esquinas sueltas (`--nx-r-tl`…, p. ej. en NexButtonGroup); sin ninguna, todas valen `radius`.
+  const esquinas = ['--nx-r-tl', '--nx-r-tr', '--nx-r-br', '--nx-r-bl'].map((v) => n(v, NaN));
+  const radii = esquinas.some(Number.isFinite) ? (esquinas.map((v) => (Number.isFinite(v) ? v : radius)) as [number, number, number, number]) : undefined;
+  return { radius, radii, smoothing: n('--nx-smooth', 0.8), pull: n('--nx-pull', 0), push: n('--nx-push', 0) };
 }
 
 export function NexSurface({
@@ -123,6 +127,7 @@ export function NexSurface({
     const g = geometry.current;
     const d = membranePath(w, h, {
       radius: g.radius,
+      radii: g.radii,
       smoothing: g.smoothing,
       attract: amount ? { x: focus.current.x, y: focus.current.y, amount } : undefined,
       press,

@@ -15,6 +15,12 @@ import { mixContours, toSmoothPath, type Point } from './shape.ts';
 export interface MembraneOptions {
   /** Radio de esquina en px. Se limita a la mitad del lado menor (cápsula). */
   radius: number;
+  /**
+   * Radio de cada esquina (sup. izq., sup. der., inf. der., inf. izq., el orden de CSS), si no
+   * son todas iguales: p. ej. 0 en las esquinas que se tocan en un grupo de botones. Sin esto,
+   * todas valen `radius`.
+   */
+  radii?: readonly [number, number, number, number];
   /** 0 = arco circular; 1 = superelipse de curvatura continua (n ≈ 5). */
   smoothing?: number;
   /** Puntos por esquina y por lado. Por defecto 6 y 6 (48 en total). */
@@ -43,24 +49,25 @@ function corner(t: number, n: number): [number, number] {
 export function membraneOutline(w: number, h: number, opts: MembraneOptions): Point[] {
   const cp = opts.cornerPoints ?? 6;
   const ep = opts.edgePoints ?? 6;
-  const r = Math.max(0, Math.min(opts.radius, w / 2, h / 2));
+  const limite = (v: number) => Math.max(0, Math.min(v, w / 2, h / 2));
+  const [tl, tr, br, bl] = (opts.radii ?? [opts.radius, opts.radius, opts.radius, opts.radius]).map(limite) as [number, number, number, number];
   const n = 2 + 3 * Math.min(1, Math.max(0, opts.smoothing ?? 0.6));
   const pts: Point[] = [];
   const normals: Point[] = [];
 
   // Centros de esquina: superior derecha, inferior derecha, inferior izquierda, superior izquierda.
-  const centers: Array<[number, number, number]> = [
-    [w - r, r, -Math.PI / 2],
-    [w - r, h - r, 0],
-    [r, h - r, Math.PI / 2],
-    [r, r, Math.PI],
+  const centers: Array<[number, number, number, number]> = [
+    [w - tr, tr, -Math.PI / 2, tr],
+    [w - br, h - br, 0, br],
+    [bl, h - bl, Math.PI / 2, bl],
+    [tl, tl, Math.PI, tl],
   ];
   // Lados que preceden a cada esquina: superior (desde el centro), derecho, inferior, izquierdo.
   const edges: Array<[Point, Point, Point]> = [
-    [[w / 2, 0], [w - r, 0], [0, -1]],
-    [[w, r], [w, h - r], [1, 0]],
-    [[w - r, h], [r, h], [0, 1]],
-    [[0, h - r], [0, r], [-1, 0]],
+    [[w / 2, 0], [w - tr, 0], [0, -1]],
+    [[w, tr], [w, h - br], [1, 0]],
+    [[w - br, h], [bl, h], [0, 1]],
+    [[0, h - bl], [0, tl], [-1, 0]],
   ];
   for (let k = 0; k < 4; k++) {
     const [a, b, nrm] = edges[k]!;
@@ -71,7 +78,7 @@ export function membraneOutline(w: number, h: number, opts: MembraneOptions): Po
       pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
       normals.push(nrm);
     }
-    const [cx, cy, start] = centers[k]!;
+    const [cx, cy, start, r] = centers[k]!;
     for (let i = 0; i < cp; i++) {
       const t = start + ((i + 0.5) / cp) * (Math.PI / 2);
       const [ux, uy] = corner(t, n);
@@ -84,7 +91,7 @@ export function membraneOutline(w: number, h: number, opts: MembraneOptions): Po
   const rest = ep - Math.ceil(ep / 2);
   for (let i = 0; i < rest; i++) {
     const t = i / Math.max(1, rest);
-    pts.push([r + (w / 2 - r) * t, 0]);
+    pts.push([tl + (w / 2 - tl) * t, 0]);
     normals.push([0, -1]);
   }
 

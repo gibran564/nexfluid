@@ -109,7 +109,7 @@
   --nx-on: var(--nx-fg);
   position: relative;
   isolation: isolate;
-  border-radius: var(--nx-r);
+  border-radius: var(--nx-r-tl, var(--nx-r)) var(--nx-r-tr, var(--nx-r)) var(--nx-r-br, var(--nx-r)) var(--nx-r-bl, var(--nx-r));
   corner-shape: var(--nx-corner);
   background: var(--nx-fill);
   box-shadow:
@@ -164,7 +164,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: var(--nx-r);
+  border-radius: var(--nx-r-tl, var(--nx-r)) var(--nx-r-tr, var(--nx-r)) var(--nx-r-br, var(--nx-r)) var(--nx-r-bl, var(--nx-r));
   corner-shape: var(--nx-corner);
   background: radial-gradient(circle at var(--nx-zone-x, 50%) var(--nx-zone-y, 50%), var(--nx-zone) 0, transparent var(--nx-zone-r));
   opacity: 0;
@@ -2125,3 +2125,11 @@ code.nx-ink__glyph { font: 500 11px var(--nx-font-mono); }
 @container nx-image-editor (min-width: 760px) {
   .nx-image-editor__work { grid-template-columns: minmax(0, 1fr) 17rem; }
 }
+
+/* NexButtonGroup (propuesta, opcional): botones pegados en una sola pieza. Sin espacio entre ellos
+   y sin redondeo donde se tocan; solo los extremos del grupo conservan su esquina. */
+.nx-button-group { display: inline-flex; align-items: stretch; gap: 0; }
+.nx-button-group > .nx-button:not(:first-child) { --nx-r-tl: 0px; --nx-r-bl: 0px; }
+.nx-button-group > .nx-button:not(:last-child) { --nx-r-tr: 0px; --nx-r-br: 0px; }
+.nx-button-group > .nx-button:not(:first-child) { margin-inline-start: calc(var(--nx-edge) * -1); }
+.nx-button-group > .nx-button:is(:hover, :focus-visible) { z-index: 1; }
