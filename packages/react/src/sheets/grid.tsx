@@ -66,6 +66,8 @@ export interface NexSheetGridProps {
    * (`@nexfluid/foundation`), p. ej. `NEX_CURSORS.adwaita`, o uno propio.
    */
   headerCursors?: NexCursorSet;
+  /** Color de la selección (opcional): `danger` la pinta de rojo, p. ej. para confirmar que se va a quitar. */
+  selectionTone?: 'accent' | 'danger';
   className?: string;
   style?: CSSProperties;
 }
@@ -85,7 +87,7 @@ interface Window { r0: number; r1: number; c0: number; c1: number }
 
 const anchoNumeros = (rows: number) => Math.max(44, String(rows).length * 9 + 24);
 
-export function NexSheetGrid({ label, columnLabels = 'both', columnFormats, locale, headerHeight = HEAD_H_DEFECTO, headerOrientation = 'horizontal', rowLabels, rowHeaderWidth, headerCursors, className, style }: NexSheetGridProps) {
+export function NexSheetGrid({ label, columnLabels = 'both', columnFormats, locale, headerHeight = HEAD_H_DEFECTO, headerOrientation = 'horizontal', rowLabels, rowHeaderWidth, headerCursors, selectionTone, className, style }: NexSheetGridProps) {
   const HEAD_H = headerHeight;
   const formatters = useColumnFormatters(columnFormats, locale);
   const sheets = useNexSheets();
@@ -368,7 +370,7 @@ export function NexSheetGrid({ label, columnLabels = 'both', columnFormats, loca
         onCut={(e) => { if (e.target !== e.currentTarget) return; e.preventDefault(); e.clipboardData.setData('text/plain', sheets.copyText()); sheets.clear(); }}
         onPaste={(e) => { if (e.target !== e.currentTarget) return; e.preventDefault(); sheets.paste(e.clipboardData.getData('text/plain')); }}
       >
-        <div ref={content} className="nx-sheet__content" data-sheet={sheet.id} data-nx-head={headerOrientation === 'vertical' ? 'vertical' : undefined} data-nx-rowlabels={rowLabels ? '' : undefined} data-nx-header-cursors={headerCursors ? '' : undefined} style={{ width: totalW, height: totalH, '--nx-sheet-rowhead': `${W}px`, '--nx-sheet-head-h': `${HEAD_H}px`, ...(headerCursors && { '--nx-sheet-cursor-column': headerCursors.columnSelect, '--nx-sheet-cursor-row': headerCursors.rowSelect }) } as CSSProperties}>
+        <div ref={content} className="nx-sheet__content" data-sheet={sheet.id} data-nx-head={headerOrientation === 'vertical' ? 'vertical' : undefined} data-nx-rowlabels={rowLabels ? '' : undefined} data-nx-header-cursors={headerCursors ? '' : undefined} data-nx-selection-tone={selectionTone === 'danger' ? 'danger' : undefined} style={{ width: totalW, height: totalH, '--nx-sheet-rowhead': `${W}px`, '--nx-sheet-head-h': `${HEAD_H}px`, ...(headerCursors && { '--nx-sheet-cursor-column': headerCursors.columnSelect, '--nx-sheet-cursor-row': headerCursors.rowSelect }) } as CSSProperties}>
           <div className="nx-sheet__headrow" role="row" aria-rowindex={1} style={{ width: totalW }}>
             <div className="nx-sheet__corner" role="columnheader" aria-colindex={1}><span className="nx-visually-hidden">Filas</span></div>
             {colList.map((c) => (

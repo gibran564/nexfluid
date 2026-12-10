@@ -122,12 +122,19 @@ export interface NexSheetsProviderProps {
    * celdas con contenido. `false` = exactamente las dimensiones del libro.
    */
   extent?: SheetExtent | false;
+  /**
+   * Qué celdas se pueden editar (opcional; sin él, todas las que permita `readOnly`). Con él, no
+   * se edita, vacía, pega ni rellena una celda para la que devuelva `false`.
+   */
+  canEdit?: (address: CellAddress, sheet: Sheet) => boolean;
   children?: ReactNode;
 }
 
 const label = (r: CellRange) => rangeLabel(r);
 
-export function NexSheetsProvider({ workbook: controlled, defaultWorkbook, onChange, readOnly = false, motion, limits = DEFAULT_SHEET_LIMITS, extent = DEFAULT_SHEET_EXTENT, children }: NexSheetsProviderProps) {
+export function NexSheetsProvider({ workbook: controlled, defaultWorkbook, onChange, readOnly = false, motion, limits = DEFAULT_SHEET_LIMITS, extent = DEFAULT_SHEET_EXTENT, canEdit, children }: NexSheetsProviderProps) {
+  const permiso = useRef(canEdit);
+  permiso.current = canEdit;
   const defaults = useNex();
   const [inner, setInner] = useState<Workbook>(() => controlled ?? defaultWorkbook ?? { version: 1, sheets: [createSheet('Hoja 1')], active: '' });
   const workbook = controlled ?? inner;
@@ -197,6 +204,13 @@ export function NexSheetsProvider({ workbook: controlled, defaultWorkbook, onCha
       s.set((st) => ({ selections: { ...st.selections, [sh.id]: clampSelection(sel, sh) } }));
     };
     const announce = (notice: string) => s.set({ notice });
+    // canEdit: una celda, o todas las de un rango.
+    const editable = (a: CellAddress) => !permiso.current || permiso.current(a, cur());
+    const rangoEditable = (r: CellRange) => {
+      if (!permiso.current) return true;
+      for (let row = r.from.row; row <= r.to.row; row++) for (let column = r.from.column; column <= r.to.column; column++) if (!editable({ row, column })) return false;
+      return true;
+    };
     const writeSheet = (fn: (sh: Sheet) => Sheet, historyLabel: string) => {
       const sh = cur();
       // Lo escrito en la zona visible ampliada conserva esa extensión (el esquema
@@ -219,7 +233,7 @@ export function NexSheetsProvider({ workbook: controlled, defaultWorkbook, onCha
       step(direction) { setSel(stepInside(selOf(cur().id), cur(), direction)); },
       selectAll() { setSel(selectAll(cur())); },
       write(address, input, l) {
-        if (readOnly) return;
+        if (readOnly || !editable(address)) return;
         if ((cur().cells[`${address.row}:${address.column}`]?.input ?? '') === input) return;
         writeSheet((x) => setCellInput(x, address, input, limits) as Sheet, l ?? `Editar ${formatReference(address)}`);
       },
@@ -227,6 +241,7 @@ export function NexSheetsProvider({ workbook: controlled, defaultWorkbook, onCha
         if (readOnly) return;
         const sh = cur();
         const at = selOf(sh.id).active;
+        if (!editable(at)) return;
         s.set({ editing: { sheet: sh.id, address: at, draft: initial ?? sh.cells[`${at.row}:${at.column}`]?.input ?? '', origin } });
       },
       setDraft(draft) {
@@ -244,6 +259,7 @@ export function NexSheetsProvider({ workbook: controlled, defaultWorkbook, onCha
       clear() {
         if (readOnly) return;
         const r = selectionRange(selOf(cur().id));
+        if (!rangoEditable(r)) return;
         writeSheet((x) => clearRange(x, r) as Sheet, `Vaciar ${label(r)}`);
         announce(`Vaciado ${label(r)}.`);
       },
@@ -257,6 +273,7 @@ export function NexSheetsProvider({ workbook: controlled, defaultWorkbook, onCha
         const sel = selOf(cur().id);
         const grid = parseClipboardGrid(text) ?? [[text.replace(/\r?\n$/, '')]];
         const result = pasteGrid(cur(), selectionRange(sel).from, grid, limits);
+        if (!rangoEditable(result.range)) return false;
         commitWorkbook(updateSheet(wb(), cur().id, () => result.sheet), `Pegar ${label(result.range)}`);
         setSel({ anchor: result.range.from, extent: result.range.to, active: result.range.from });
         announce(result.clipped ? `Pegado en ${label(result.range)}; parte no cupo en la hoja.` : `Pegado en ${label(result.range)}.`);
@@ -266,6 +283,7 @@ export function NexSheetsProvider({ workbook: controlled, defaultWorkbook, onCha
         if (readOnly) return;
         const sel = selOf(cur().id);
         const source = selectionRange(sel);
+        if (!rangoEditable(target)) return;
         writeSheet((x) => fillRange(x, source, target, limits) as Sheet, `Rellenar ${label(target)}`);
         setSel({ anchor: target.from, extent: target.to, active: sel.active });
         announce(`Rellenado ${label(target)}.`);
