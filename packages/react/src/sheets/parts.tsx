@@ -230,6 +230,8 @@ export interface NexSheetsProps extends NexSheetsProviderProps {
   rowHeaderWidth?: number;
   /** Cursores de los títulos (opcional). Ver NexSheetGrid. */
   headerCursors?: NexCursorSet;
+  /** Color de la selección (opcional). Ver NexSheetGrid. */
+  selectionTone?: 'accent' | 'danger';
   className?: string;
   style?: CSSProperties;
 }
@@ -239,14 +241,14 @@ export interface NexSheetsProps extends NexSheetsProviderProps {
  * pestañas, estado e inspector opcional). Para otra composición, usa
  * `NexSheets.Provider` con las piezas sueltas.
  */
-export function NexSheetsEditor({ height = 560, toolbar = true, formulaBar = true, tabs = true, statusBar = true, inspector = false, label, columnLabels, columnFormats, locale, headerHeight, headerOrientation, rowLabels, rowHeaderWidth, headerCursors, className, style, ...provider }: NexSheetsProps) {
+export function NexSheetsEditor({ height = 560, toolbar = true, formulaBar = true, tabs = true, statusBar = true, inspector = false, label, columnLabels, columnFormats, locale, headerHeight, headerOrientation, rowLabels, rowHeaderWidth, headerCursors, selectionTone, className, style, children, ...provider }: NexSheetsProps) {
   return (
     <NexSheetsProvider {...provider}>
       <div className={cx('nx-sheets', className)} style={{ ...style, '--nx-sheets-height': typeof height === 'number' ? `${height}px` : height } as CSSProperties} data-inspector={inspector ? '' : undefined}>
         {toolbar && <NexSheetToolbar />}
         {formulaBar && <NexFormulaBar />}
         <div className="nx-sheets__body">
-          <NexSheetGrid label={label} columnLabels={columnLabels} columnFormats={columnFormats} locale={locale} headerHeight={headerHeight} headerOrientation={headerOrientation} rowLabels={rowLabels} rowHeaderWidth={rowHeaderWidth} headerCursors={headerCursors} />
+          <NexSheetGrid label={label} columnLabels={columnLabels} columnFormats={columnFormats} locale={locale} headerHeight={headerHeight} headerOrientation={headerOrientation} rowLabels={rowLabels} rowHeaderWidth={rowHeaderWidth} headerCursors={headerCursors} selectionTone={selectionTone} />
           {inspector && <NexCellInspector />}
         </div>
         {(tabs || statusBar) && (
@@ -256,6 +258,8 @@ export function NexSheetsEditor({ height = 560, toolbar = true, formulaBar = tru
           </div>
         )}
       </div>
+      {/* Piezas propias dentro del proveedor (pueden usar useNexSheets), p. ej. para seleccionar desde afuera. */}
+      {children}
     </NexSheetsProvider>
   );
 }
