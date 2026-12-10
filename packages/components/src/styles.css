@@ -1200,6 +1200,11 @@
   justify-content: flex-start; padding: 0 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   color: var(--nx-fg); font: 500 var(--nx-text-small) / 1 var(--nx-font-body);
 }
+/* headerCursors: la flecha de seleccionar columna o fila (del juego de cursores del sistema) y la
+   normal en la esquina, en vez del cursor de texto. */
+.nx-sheet__content[data-nx-header-cursors] .nx-sheet__head { cursor: var(--nx-sheet-cursor-column, default); }
+.nx-sheet__content[data-nx-header-cursors] .nx-sheet__rowhead { cursor: var(--nx-sheet-cursor-row, default); }
+.nx-sheet__content[data-nx-header-cursors] .nx-sheet__corner { cursor: default; }
 .nx-sheet__resize { position: absolute; top: 0; right: -3px; width: 7px; height: 100%; cursor: col-resize; z-index: 1; touch-action: none; }
 .nx-sheet__resize:hover { background: var(--nx-accent-line); }
 .nx-sheet__row { position: absolute; left: 0; }
