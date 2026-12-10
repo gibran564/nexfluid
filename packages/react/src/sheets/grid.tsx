@@ -18,6 +18,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { ScrollTracker } from '@nexfluid/core';
 import { cellKey, columnName, createAxis, fillTarget, formatValue, isFormula, isFormulaError, selectionRange, type Axis, type CellRange, type CellValue, type Sheet } from '@nexfluid/sheets';
+import type { NexCursorSet } from '@nexfluid/foundation';
 import { cx, toDomId } from '@nexfluid/components';
 import { canAnimate, useMotionPreference } from '../provider.tsx';
 import { morphSpring, useSprings, type SpringPreset } from '../springs.ts';
@@ -59,6 +60,12 @@ export interface NexSheetGridProps {
   rowLabels?: readonly string[];
   /** Ancho de la columna de encabezados de fila, en px (por defecto, el de los números). */
   rowHeaderWidth?: number;
+  /**
+   * Cursores de los títulos (opcional; sin él, como siempre): la flecha de seleccionar columna o
+   * fila entera, como en Calc, y la normal en la esquina. Un juego de `NEX_CURSORS`
+   * (`@nexfluid/foundation`), p. ej. `NEX_CURSORS.adwaita`, o uno propio.
+   */
+  headerCursors?: NexCursorSet;
   className?: string;
   style?: CSSProperties;
 }
@@ -78,7 +85,7 @@ interface Window { r0: number; r1: number; c0: number; c1: number }
 
 const anchoNumeros = (rows: number) => Math.max(44, String(rows).length * 9 + 24);
 
-export function NexSheetGrid({ label, columnLabels = 'both', columnFormats, locale, headerHeight = HEAD_H_DEFECTO, headerOrientation = 'horizontal', rowLabels, rowHeaderWidth, className, style }: NexSheetGridProps) {
+export function NexSheetGrid({ label, columnLabels = 'both', columnFormats, locale, headerHeight = HEAD_H_DEFECTO, headerOrientation = 'horizontal', rowLabels, rowHeaderWidth, headerCursors, className, style }: NexSheetGridProps) {
   const HEAD_H = headerHeight;
   const formatters = useColumnFormatters(columnFormats, locale);
   const sheets = useNexSheets();
@@ -361,7 +368,7 @@ export function NexSheetGrid({ label, columnLabels = 'both', columnFormats, loca
         onCut={(e) => { if (e.target !== e.currentTarget) return; e.preventDefault(); e.clipboardData.setData('text/plain', sheets.copyText()); sheets.clear(); }}
         onPaste={(e) => { if (e.target !== e.currentTarget) return; e.preventDefault(); sheets.paste(e.clipboardData.getData('text/plain')); }}
       >
-        <div ref={content} className="nx-sheet__content" data-sheet={sheet.id} data-nx-head={headerOrientation === 'vertical' ? 'vertical' : undefined} data-nx-rowlabels={rowLabels ? '' : undefined} style={{ width: totalW, height: totalH, '--nx-sheet-rowhead': `${W}px`, '--nx-sheet-head-h': `${HEAD_H}px` } as CSSProperties}>
+        <div ref={content} className="nx-sheet__content" data-sheet={sheet.id} data-nx-head={headerOrientation === 'vertical' ? 'vertical' : undefined} data-nx-rowlabels={rowLabels ? '' : undefined} data-nx-header-cursors={headerCursors ? '' : undefined} style={{ width: totalW, height: totalH, '--nx-sheet-rowhead': `${W}px`, '--nx-sheet-head-h': `${HEAD_H}px`, ...(headerCursors && { '--nx-sheet-cursor-column': headerCursors.columnSelect, '--nx-sheet-cursor-row': headerCursors.rowSelect }) } as CSSProperties}>
           <div className="nx-sheet__headrow" role="row" aria-rowindex={1} style={{ width: totalW }}>
             <div className="nx-sheet__corner" role="columnheader" aria-colindex={1}><span className="nx-visually-hidden">Filas</span></div>
             {colList.map((c) => (

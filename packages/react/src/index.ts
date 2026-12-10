@@ -44,6 +44,8 @@ export { NexCodeBlock } from './code-block.tsx';
 export type { NexCodeBlockProps } from './code-block.tsx';
 export type { NexAppearance, NexDensity, NexMotion, NexTone } from '@nexfluid/components';
 export type { ShapeFamily, Material, DirectionName } from '@nexfluid/foundation';
+export { NEX_CURSORS } from '@nexfluid/foundation';
+export type { NexCursorSet, NexCursorSetName } from '@nexfluid/foundation';
 export {
   NexMorph, NexMorphSource, NexMorphTarget, NexMorphTrigger, NexMorphTitle, NexMorphClose, NexMorphIncoming, NexMorphShared,
   useNexMorph, useNexMorphSource,
