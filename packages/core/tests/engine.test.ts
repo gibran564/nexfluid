@@ -303,4 +303,22 @@ describe('preferencia de movimiento', () => {
     pref.dispose();
     assert.equal(m.listeners, 0);
   });
+
+  it('sólo escucha a matchMedia con suscriptores y sigue viva tras dispose', () => {
+    const m = fakeMedia(false);
+    const pref = createMotionPreference('system', m.media);
+    assert.equal(m.listeners, 0);
+    m.flip(true);
+    assert.equal(pref.reduced, true);
+    pref.dispose();
+    m.flip(false);
+    assert.equal(pref.reduced, false);
+    const seen: boolean[] = [];
+    const stop = pref.subscribe((r) => seen.push(r));
+    assert.equal(m.listeners, 1);
+    m.flip(true);
+    assert.deepEqual(seen, [true]);
+    stop();
+    assert.equal(m.listeners, 0);
+  });
 });

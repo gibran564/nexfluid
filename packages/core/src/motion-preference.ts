@@ -32,9 +32,19 @@ export function createMotionPreference(initial: MotionMode = 'system', media?: M
     reduced = next;
     for (const l of [...listeners]) l(reduced);
   };
-  query?.addEventListener('change', update);
+  // Sólo se escucha a `matchMedia` mientras hay suscriptores: una instancia
+  // descartada (StrictMode, Suspense) no deja un listener vivo, y `dispose()`
+  // no la deja congelada si después vuelve a usarse.
+  let listening = false;
+  const listen = (on: boolean) => {
+    if (!query || on === listening) return;
+    listening = on;
+    if (on) query.addEventListener('change', update);
+    else query.removeEventListener('change', update);
+  };
   return {
     get reduced() {
+      if (!listening) reduced = compute();
       return reduced;
     },
     get mode() {
@@ -45,12 +55,17 @@ export function createMotionPreference(initial: MotionMode = 'system', media?: M
       update();
     },
     subscribe(listener) {
+      if (!listening) reduced = compute();
       listeners.add(listener);
-      return () => listeners.delete(listener);
+      listen(true);
+      return () => {
+        listeners.delete(listener);
+        if (listeners.size === 0) listen(false);
+      };
     },
     dispose() {
-      query?.removeEventListener('change', update);
       listeners.clear();
+      listen(false);
     },
   };
 }
