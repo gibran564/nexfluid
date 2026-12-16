@@ -36,6 +36,7 @@ Las correcciones están en `jesjack/fix/nexinput-nexselect-webkit` y las propues
 | 15 | Sin reproducir | NexSheets | Doble barra de desplazamiento (nativa y de NexFluid) | WebKit, en la caja |
 | 16 | Decisión de diseño | `NexDataView` (gráfica) | Sólo 3 colores de serie; en editorial-light dos son naranjas casi iguales | Los tres |
 | 17 | Propuesta | NexSheets | El encabezado de una columna con nombre siempre lleva la letra ("A Producto") | Los tres |
+| 22 | Error (corregido) | NexMenu, NexCommandMenu (CSS) | La lista se estira con un hueco vacío hasta el borde de la ventana (como #7) | WebKit |
 
 ## 1. NexInput: el cursor queda al principio al hacer clic cerca del borde superior
 
@@ -172,6 +173,10 @@ tiene sus opciones arriba y un hueco vacío hasta el borde inferior de la ventan
 **Causa:** en la capa superior (Popover API, `position: fixed` y el `max-height` que pone
 `useAnchoredLayer`), WebKit estira un contenedor `display: grid` hasta su alto máximo.
 Medido: 600 px con un contenido de 126. Con `display: block` o `flex` mide 126.
+
+**Precisión (2026-12-16, ver #22):** no es cualquier grid: es `height: fit-content`, que el
+navegador da a todo `[popover]`, sobre un grid posicionado. Con `height: auto` el grid también mide
+bien.
 
 **Corrección (en `jesjack/fix/nexinput-nexselect-webkit`):** `.nx-select__popup` pasa a
 columna flex; la lista (`flex: 0 1 auto; min-height: 0`) sigue respetando el máximo y se
@@ -336,6 +341,64 @@ quita ancho, y el horizontal ya no se va aunque el contenido quepa: 13 px de des
 existen por el otro carril. Propuesta: decidir cada carril sin contar el espacio del otro
 (histéresis), o carriles superpuestos que no ocupen espacio. Arreglo en la caja: sin carril
 horizontal (las columnas siempre caben) y sin vertical en el carrito.
+
+## 22. NexMenu: la lista se estira hasta el borde de la ventana en WebKit (como #7)
+
+**Cómo reproducirlo:** una página con solo `<NexProvider><NexMenu label="Acciones" items={…tres
+opciones…}>Acciones</NexMenu></NexProvider>`; abrir el menú en WebKitGTK 2.50.4 (Tauri en Linux).
+La lista tiene las opciones arriba y un hueco vacío hasta el borde inferior de la ventana: **502 px**
+con un contenido de 120. En Brave (Chromium 157) y Edge 158 mide **120**.
+
+**Causa (aislada cambiando una propiedad a la vez):**
+
+1. La hoja del navegador da `height: fit-content` a todo `[popover]`; `useAnchoredLayer` sube la
+   lista a la capa superior y `.nx-menu__popup` es `display: grid`.
+2. WebKit calcula `height: fit-content` de un contenedor **grid posicionado** (fixed o absolute)
+   como todo el alto disponible. No hace falta el popover: lo hace un `<div>` cualquiera. Coincide
+   con los errores de WebKit [260461](https://bugs.webkit.org/show_bug.cgi?id=260461) y
+   [270334](https://bugs.webkit.org/show_bug.cgi?id=270334) (este último da `height: auto` como
+   solución).
+3. `useAnchoredLayer` mide ese alto "natural" ya estirado, concluye que no cabe y pone `max-height`
+   = lo que queda hasta el borde: por eso llega justo al borde menos el margen.
+
+Reproducción sin NexFluid: cajas con tres hijos de 30 px (contenido 114 px), ventana de 900 × 600.
+
+```html
+<style>
+  .p { position: fixed; inset: auto; margin: 0; top: 70px; padding: 6px; gap: 4px; width: 150px; }
+  .p > div { height: 30px; }
+</style>
+<div class="p" style="display: grid; height: fit-content">…</div>           <!-- 1 -->
+<div class="p" style="display: grid" popover="manual">…</div>               <!-- 2 (showPopover) -->
+<div class="p" style="display: grid; height: auto" popover="manual">…</div> <!-- 3 (showPopover) -->
+<div class="p" style="display: flex; flex-direction: column; height: fit-content">…</div> <!-- 4 -->
+<div class="p" style="position: absolute; display: grid; height: fit-content">…</div>     <!-- 5 -->
+```
+
+| Caso | WebKitGTK 2.50.4 | Brave 157 | Edge 158 |
+|---|---|---|---|
+| 1. grid, fixed, `height: fit-content`, sin popover | **600** | 114 | 114 |
+| 2. grid, popover abierto | **600** | 114 | 114 |
+| 3. grid, popover abierto, `height: auto` | 114 | 114 | 114 |
+| 4. flex, fixed, `height: fit-content` | 114 | 114 | 114 |
+| 5. grid, absolute, `height: fit-content` | **600** | 114 | 114 |
+| NexMenu tal cual | **502** | 120 | 120 |
+| NexMenu con `height: auto` | 120 | 120 | 120 |
+
+En WebKit, sobre NexMenu, también miden 120 `display: block`, `display: flex` y
+`align-content: start`; este último solo deja de repartir el alto sobrante entre filas, no es la
+corrección. Mediciones: WebKitGTK con `WebKit2.WebView` sin ventana (Python `gi`, Xvfb); Brave y
+Edge con `--headless=new --dump-dom` (la página escribe sus medidas). Capturas y páginas de
+reproducción, en el repositorio de la caja:
+[evidencia](https://github.com/jesjack/sistema_ventas/tree/0728aea/v_3/docs/evidencia/nexmenu_webkit).
+
+**Corrección (en `jesjack/fix/nexinput-nexselect-webkit`):** `height: auto` en
+`.nx-menu__popup[data-layer='top']`. Una línea; conserva el grid (no cambia el diseño) y en
+Chromium no cambia nada (120 → 120). Cubre también **NexCommandMenu**, que usa la misma clase (no
+medido por separado).
+
+**Las demás capas revisadas:** NexSelect, NexCombobox y NexDatePicker usan `.nx-select__popup`
+(flex desde #7); NexTooltip y NexAnchoredLayer son `block`. No queda otra en grid.
 
 ## Añadido para la caja: NexSheets `columnFormats`
 
