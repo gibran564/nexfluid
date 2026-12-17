@@ -192,6 +192,12 @@ export function toSmoothPath(pts: readonly Point[], { scale = 1, cx = 0, cy = 0,
     const p1 = P(i);
     const p2 = P(i + 1);
     const p3 = P(i + 2);
+    // Tramo de largo cero (puntos repetidos, p. ej. una esquina viva de una membrana): recto. Con las
+    // tangentes de sus vecinos dibujaba un rizo que se salía del contorno.
+    if (Math.abs(p2[0] - p1[0]) < 1e-9 && Math.abs(p2[1] - p1[1]) < 1e-9) {
+      d += `C${fmt(p1[0])} ${fmt(p1[1])} ${fmt(p2[0])} ${fmt(p2[1])} ${fmt(p2[0])} ${fmt(p2[1])}`;
+      continue;
+    }
     const c1x = p1[0] + (p2[0] - p0[0]) * k;
     const c1y = p1[1] + (p2[1] - p0[1]) * k;
     const c2x = p2[0] - (p3[0] - p1[0]) * k;
