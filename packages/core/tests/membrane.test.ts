@@ -81,6 +81,41 @@ describe('gota líquida (indicador)', () => {
       assert.ok(!d.includes('Infinity'), d);
     }
   });
+  it('una esquina viva (radio 0) no saca punta: ni en reposo ni al abombarse', () => {
+    // Caja de lo que dibuja el trazo (muestreando cada Bézier), no sólo de sus puntos.
+    const caja = (d: string) => {
+      const n = d.match(/-?\d*\.?\d+(?:e-?\d+)?/gi)!.map(Number);
+      let [x, y] = [n[0]!, n[1]!];
+      const c = { minX: x, minY: y, maxX: x, maxY: y };
+      for (let i = 2; i + 5 < n.length; i += 6) {
+        const [a1, b1, a2, b2, x2, y2] = n.slice(i, i + 6) as [number, number, number, number, number, number];
+        for (let t = 0; t <= 1; t += 0.02) {
+          const u = 1 - t;
+          const px = u * u * u * x + 3 * u * u * t * a1 + 3 * u * t * t * a2 + t * t * t * x2;
+          const py = u * u * u * y + 3 * u * u * t * b1 + 3 * u * t * t * b2 + t * t * t * y2;
+          c.minX = Math.min(c.minX, px); c.minY = Math.min(c.minY, py);
+          c.maxX = Math.max(c.maxX, px); c.maxY = Math.max(c.maxY, py);
+        }
+        [x, y] = [x2, y2];
+      }
+      return c;
+    };
+    const reposo = caja(membranePath(60, 36, { radius: 0, smoothing: 0.8 }));
+    near(reposo.minX, 0, 0.01); near(reposo.minY, 0, 0.01); near(reposo.maxX, 60, 0.01); near(reposo.maxY, 36, 0.01);
+    // Abombada hacia la esquina superior izquierda: el trazo no pasa de sus propios puntos (salvo el
+    // suavizado normal de la campana, ~0.1 px; antes los puntos de la esquina se separaban en un rizo).
+    const opts = { radius: 0, smoothing: 0.8, attract: { x: 4, y: -8, amount: 6 } };
+    const pts = membraneOutline(60, 36, opts);
+    const minX = Math.min(...pts.map(([px]) => px));
+    const minY = Math.min(...pts.map(([, py]) => py));
+    const abombada = caja(membranePath(60, 36, opts));
+    assert.ok(abombada.minX >= minX - 0.15, `${abombada.minX} < ${minX}`);
+    assert.ok(abombada.minY >= minY - 0.15, `${abombada.minY} < ${minY}`);
+    // Con radio por esquina (NexButtonGroup): las vivas, exactas; las redondeadas, como siempre.
+    const mixta = caja(membranePath(60, 36, { radius: 10, radii: [0, 0, 10, 10], smoothing: 0.8 }));
+    near(mixta.minX, 0, 0.01); near(mixta.minY, 0, 0.01); near(mixta.maxX, 60, 0.01); near(mixta.maxY, 36, 0.01);
+  });
+
   it('vertical intercambia ejes y acepta start > end', () => {
     assert.equal(liquidCapsule(50, 10, 20, 0, { vertical: true }).startsWith('M0 20'), true);
   });
