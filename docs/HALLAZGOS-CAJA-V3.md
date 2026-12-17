@@ -400,6 +400,25 @@ medido por separado).
 **Las demás capas revisadas:** NexSelect, NexCombobox y NexDatePicker usan `.nx-select__popup`
 (flex desde #7); NexTooltip y NexAnchoredLayer son `block`. No queda otra en grid.
 
+## 23. Membrana: una esquina viva (radio 0) saca una punta, y crece al abombarse
+
+**Cómo reproducirlo:** `membranePath(60, 36, { radius: 0, smoothing: 0.8 })` y muestrear las
+Bézier del trazo: la curva llega a x = −0.63 e y = −0.27 (y a 60.63 del otro lado), aunque todos
+sus puntos están dentro de 0–60 × 0–36. En pantalla, dos botones pegados en un `NexButtonGroup`
+debajo de una tabla mostraban una "línea que se escapa" en la esquina viva, y al pasar el puntero
+la punta crecía a varios px.
+
+**Causa:** con radio 0, los `cornerPoints` (6) de la esquina caen en el mismo punto.
+`toSmoothPath` (Catmull-Rom) dibuja cada tramo de largo cero con las tangentes de sus vecinos: un
+rizo hacia fuera. Al abombarse, cada punto se mueve por su propia normal (de la superelipse), se
+separan y el rizo crece.
+
+**Corrección (en `jesjack/fix/nexinput-nexselect-webkit`):** un tramo de largo cero se dibuja
+recto (`toSmoothPath`), y los puntos de una esquina viva comparten la normal diagonal
+(`membraneOutline`), así que se mueven juntos. Las esquinas redondeadas no cambian (no tienen
+puntos repetidos). Prueba en `membrane.test.ts`: falla sin la corrección (0.63 px) y pasa con ella;
+en esta rama, también con radio por esquina (`radii: [0, 0, 10, 10]`).
+
 ## Añadido para la caja: NexSheets `columnFormats`
 
 Formato de los números por columna con `Intl.NumberFormat` (`columnFormats={{ 1: { style: 'currency',
