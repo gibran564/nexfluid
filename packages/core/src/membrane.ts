@@ -79,9 +79,13 @@ export function membraneOutline(w: number, h: number, opts: MembraneOptions): Po
       normals.push(nrm);
     }
     const [cx, cy, start, r] = centers[k]!;
+    // Esquina viva (radio 0): sus puntos caen en el mismo sitio. Comparten la normal diagonal para
+    // moverse juntos al deformarse; con normales distintas se separaban y la curva hacía un rizo
+    // hacia fuera (una "punta" de varios px al abombarse). Ver `toSmoothPath`.
+    const diagonal = r === 0 ? corner(start + Math.PI / 4, n) : null;
     for (let i = 0; i < cp; i++) {
       const t = start + ((i + 0.5) / cp) * (Math.PI / 2);
-      const [ux, uy] = corner(t, n);
+      const [ux, uy] = diagonal ?? corner(t, n);
       pts.push([cx + ux * r, cy + uy * r]);
       const len = Math.hypot(ux, uy) || 1;
       normals.push([ux / len, uy / len]);
