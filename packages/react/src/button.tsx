@@ -107,20 +107,22 @@ export const NexButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, NexBu
       </NexSurface>
     );
   }
-  const { type = 'button', onClick, disabled, ...button } = rest as ButtonHTMLAttributes<HTMLButtonElement>;
+  const { type = 'button', onClick, disabled, 'aria-disabled': ariaDisabled, ...button } = rest as ButtonHTMLAttributes<HTMLButtonElement>;
+  // `aria-disabled`: no se activa, pero conserva el foco y puede decir por qué.
+  const inert = loading || ariaDisabled === true || ariaDisabled === 'true';
   return (
     <NexSurface
       {...(button as object)}
       {...common}
       as="button"
-      interactive={!disabled && !loading}
-      activatable={!disabled && !loading}
+      interactive={!disabled && !inert}
+      activatable={!disabled && !inert}
       ref={ref as Ref<HTMLElement>}
       type={type}
       disabled={disabled}
-      aria-disabled={loading || undefined}
+      aria-disabled={inert || undefined}
       onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
-        if (loading) {
+        if (inert) {
           e.preventDefault();
           return;
         }
