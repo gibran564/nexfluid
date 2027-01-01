@@ -1805,6 +1805,23 @@ code.nx-ink__glyph { font: 500 11px var(--nx-font-mono); }
 .nx-ribbon__bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .nx-ribbon__tabs { display: flex; flex: 0 1 auto; gap: 2px; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .nx-ribbon__tabs::-webkit-scrollbar { display: none; }
+/* Si las pestañas no caben, el borde se desvanece por donde hay más. Sin
+   animaciones de desplazamiento no hay desvanecido; la lista se desplaza igual. */
+@property --nx-ribbon-fade-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --nx-ribbon-fade-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll(self inline)) {
+  .nx-ribbon__tabs {
+    --nx-ribbon-to: right;
+    -webkit-mask-image: linear-gradient(to var(--nx-ribbon-to), transparent, #000 var(--nx-ribbon-fade-start), #000 calc(100% - var(--nx-ribbon-fade-end)), transparent);
+    mask-image: linear-gradient(to var(--nx-ribbon-to), transparent, #000 var(--nx-ribbon-fade-start), #000 calc(100% - var(--nx-ribbon-fade-end)), transparent);
+    animation: nx-ribbon-fade-start linear both, nx-ribbon-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 28px, calc(100% - 28px) 100%;
+  }
+  .nx-ribbon__tabs:dir(rtl) { --nx-ribbon-to: left; }
+}
+@keyframes nx-ribbon-fade-start { to { --nx-ribbon-fade-start: 28px; } }
+@keyframes nx-ribbon-fade-end { from { --nx-ribbon-fade-end: 28px; } }
 .nx-ribbon__tab, .nx-ribbon__toggle { flex: none; border: 0; background: none; color: var(--nx-fg-muted); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .nx-ribbon__tab { position: relative; min-height: 32px; padding: 0 10px; font-weight: 520; white-space: nowrap; transition: color var(--nx-motion-state-duration) var(--nx-motion-state-easing); }
 /* El filete es un borde: con colores forzados un fondo o una sombra desaparecen. */
@@ -1831,8 +1848,10 @@ code.nx-ink__glyph { font: 500 11px var(--nx-font-mono); }
 .nx-ribbon__cell[data-nx-overflow], .nx-ribbon__more[data-nx-empty] { position: absolute; inset-inline-start: 0; pointer-events: none; }
 .nx-ribbon__cell[data-nx-overflow], .nx-ribbon__cell[data-nx-overflow] *, .nx-ribbon__more[data-nx-empty] { visibility: hidden; }
 .nx-ribbon__more { flex: none; }
-.nx-ribbon__group { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 4px; padding-inline: 10px; border-inline-start: 1px solid var(--nx-border); }
-.nx-ribbon[data-state='compact'] .nx-ribbon__cell > .nx-ribbon__group { justify-content: center; }
+.nx-ribbon__group { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-inline: 10px; border-inline-start: 1px solid var(--nx-border); }
+/* Nombres arriba y controles abajo, a la misma altura en todos los grupos. */
+.nx-ribbon__group > :last-child { margin-block-start: auto; }
+.nx-ribbon[data-state='compact'] .nx-ribbon__cell > .nx-ribbon__group > :last-child { margin-block: auto; }
 .nx-ribbon__cell:first-child > .nx-ribbon__group { padding-inline-start: 0; border: 0; }
 .nx-ribbon__group-label { color: var(--nx-fg-muted); font-size: 0.6875rem; line-height: 1.3; white-space: nowrap; }
 .nx-ribbon__controls { display: flex; align-items: center; gap: 2px; }
