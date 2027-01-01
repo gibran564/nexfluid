@@ -1812,8 +1812,8 @@ code.nx-ink__glyph { font: 500 11px var(--nx-font-mono); }
 @supports (animation-timeline: scroll(self inline)) {
   .nx-ribbon__tabs {
     --nx-ribbon-to: right;
-    -webkit-mask-image: linear-gradient(to var(--nx-ribbon-to), transparent, #000 var(--nx-ribbon-fade-start), #000 calc(100% - var(--nx-ribbon-fade-end)), transparent);
-    mask-image: linear-gradient(to var(--nx-ribbon-to), transparent, #000 var(--nx-ribbon-fade-start), #000 calc(100% - var(--nx-ribbon-fade-end)), transparent);
+    -webkit-mask-image: linear-gradient(to var(--nx-ribbon-to), transparent, black var(--nx-ribbon-fade-start), black calc(100% - var(--nx-ribbon-fade-end)), transparent);
+    mask-image: linear-gradient(to var(--nx-ribbon-to), transparent, black var(--nx-ribbon-fade-start), black calc(100% - var(--nx-ribbon-fade-end)), transparent);
     animation: nx-ribbon-fade-start linear both, nx-ribbon-fade-end linear both;
     animation-timeline: scroll(self inline);
     animation-range: 0 28px, calc(100% - 28px) 100%;
