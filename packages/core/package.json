@@ -1,6 +1,6 @@
 {
   "name": "@nexfluid/core",
-  "version": "0.11.1",
+  "version": "0.12.0",
   "description": "NexFluid: framework-free organic motion engine (springs, viscosity, organic geometry, shared clock)",
   "license": "MIT",
   "author": "gibran564",
