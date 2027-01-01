@@ -73,6 +73,10 @@ export type { NexAnchoredLayerProps, NexLayerAnchor, NexLayerDismissReason, NexA
 export { useAnchoredLayer } from './anchored.ts';
 export type { AnchoredLayerOptions, NexAnchorTarget, NexVirtualAnchor } from './anchored.ts';
 export type { NexSide, NexAlign, FloatingPlacement } from '@nexfluid/components';
+export { NexRibbon } from './ribbon.tsx';
+export type {
+  NexRibbonProps, NexRibbonState, NexRibbonTab, NexRibbonGroup, NexRibbonGroupKind, NexRibbonCommand, NexRibbonPanel, NexRibbonTexts,
+} from './ribbon.tsx';
 export { NexInk, matchesShortcut } from './ink.tsx';
 export type { NexInkProps, NexInkAdapter, NexInkCommand, NexInkSelection, NexInkState } from './ink.tsx';
 export { NexMenu, NexCommandMenu } from './menu.tsx';

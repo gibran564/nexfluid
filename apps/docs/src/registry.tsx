@@ -21,6 +21,7 @@ import { flowDoc, menuDoc } from './pages/docs-editorial.tsx';
 import { consoleDoc, dataViewDoc, markdownFieldDoc } from './pages/docs-console.tsx';
 import { inkDoc, anchoredLayerDoc } from './pages/docs-layer-ink.tsx';
 import { portalDoc } from './pages/docs-portal.tsx';
+import { ribbonDoc } from './pages/docs-ribbon.tsx';
 
 export interface PageDef {
   path: string;
@@ -33,7 +34,7 @@ export interface PageDef {
 
 export const COMPONENT_DOCS: readonly ComponentDoc[] = [
   surfaceDoc, buttonDoc, menuDoc, anchoredLayerDoc, segmentedDoc, inputDoc, textareaDoc, selectDoc, checkboxDoc, badgeDoc, avatarDoc, cardDoc, panelDoc, tabsDoc, navDoc, tooltipDoc, scrollDoc, codeBlockDoc, markdownDoc, frameDoc,
-  flowDoc, inkDoc, portalDoc, consoleDoc, markdownFieldDoc, dataViewDoc, markdownWidgetDoc, propertiesWidgetDoc, inspectorDoc, explorerDoc, previewDoc, sheetsDoc, fluidBlobDoc,
+  flowDoc, inkDoc, ribbonDoc, portalDoc, consoleDoc, markdownFieldDoc, dataViewDoc, markdownWidgetDoc, propertiesWidgetDoc, inspectorDoc, explorerDoc, previewDoc, sheetsDoc, fluidBlobDoc,
 ];
 
 const component = (doc: ComponentDoc, section: string, group?: string, keywords?: string): PageDef => ({
@@ -86,6 +87,7 @@ export const PAGES: readonly PageDef[] = [
   component(markdownFieldDoc, 'Componentes', 'Contenido', 'markdown editor visual fuente texto enriquecido'),
   component(dataViewDoc, 'Componentes', 'Contenido', 'datos tabla grafico hoja nexsheets'),
   component(inkDoc, 'Componentes', 'Editorial', 'ink formato seleccion barra negrita cursiva enlace toolbar wysiwyg markdown'),
+  component(ribbonDoc, 'Componentes', 'Editorial', 'ribbon cinta herramientas pestañas grupos comandos estudio compacta plegar'),
   component(flowDoc, 'Componentes', 'Editorial', 'hoja documento editor nexbook bloques reordenar insertar seleccion barra comandos'),
 
   component(frameDoc, 'Layouts', undefined, 'frame marco layout regiones inspector rieles foco'),
