@@ -1797,6 +1797,85 @@ code.nx-ink__glyph { font: 500 11px var(--nx-font-mono); }
 @media (prefers-reduced-motion: reduce) { :is(.nx-ink__cmd, .nx-ink__more, .nx-ink__more-glyph):not([data-nx-motion-pref='full'] *) { transition: none !important; } }
 .nx-md-field__view { min-height: 1.6em; }
 
+/* ---- NexRibbon: la cinta de un estudio --------------------------------------------
+   Filetes, no cajas: los grupos se separan con una línea y la cinta toma el
+   fondo de donde está. Una fila de pestañas y una de herramientas. */
+.nx-ribbon { display: flex; flex-direction: column; min-width: 0; width: 100%; color: var(--nx-fg); font: 450 0.8125rem / 1.35 var(--nx-font-body); }
+.nx-ribbon[hidden] { display: none; }
+.nx-ribbon__bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.nx-ribbon__tabs { display: flex; flex: 0 1 auto; gap: 2px; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.nx-ribbon__tabs::-webkit-scrollbar { display: none; }
+/* Si las pestañas no caben, el borde se desvanece por donde hay más. Sin
+   animaciones de desplazamiento no hay desvanecido; la lista se desplaza igual. */
+@property --nx-ribbon-fade-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --nx-ribbon-fade-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll(self inline)) {
+  .nx-ribbon__tabs {
+    --nx-ribbon-to: right;
+    -webkit-mask-image: linear-gradient(to var(--nx-ribbon-to), transparent, black var(--nx-ribbon-fade-start), black calc(100% - var(--nx-ribbon-fade-end)), transparent);
+    mask-image: linear-gradient(to var(--nx-ribbon-to), transparent, black var(--nx-ribbon-fade-start), black calc(100% - var(--nx-ribbon-fade-end)), transparent);
+    animation: nx-ribbon-fade-start linear both, nx-ribbon-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 28px, calc(100% - 28px) 100%;
+  }
+  .nx-ribbon__tabs:dir(rtl) { --nx-ribbon-to: left; }
+}
+@keyframes nx-ribbon-fade-start { to { --nx-ribbon-fade-start: 28px; } }
+@keyframes nx-ribbon-fade-end { from { --nx-ribbon-fade-end: 28px; } }
+.nx-ribbon__tab, .nx-ribbon__toggle { flex: none; border: 0; background: none; color: var(--nx-fg-muted); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nx-ribbon__tab { position: relative; min-height: 32px; padding: 0 10px; font-weight: 520; white-space: nowrap; transition: color var(--nx-motion-state-duration) var(--nx-motion-state-easing); }
+/* El filete es un borde: con colores forzados un fondo o una sombra desaparecen. */
+.nx-ribbon__tab::after { content: ''; position: absolute; inset: auto 10px 2px; border-block-end: 2px solid transparent; border-radius: 2px; }
+.nx-ribbon__tab[aria-selected='true'] { color: var(--nx-fg); }
+.nx-ribbon:not([data-state='collapsed']) .nx-ribbon__tab[aria-selected='true']::after { border-color: var(--nx-accent); }
+.nx-ribbon__tab[data-nx-contextual] { color: var(--nx-accent); }
+.nx-ribbon__toggle { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9999px; }
+.nx-ribbon__toggle[aria-pressed='true'] { background: var(--nx-accent-soft); color: var(--nx-accent); box-shadow: inset 0 0 0 1px var(--nx-accent); }
+.nx-ribbon__toggle[data-nx-ribbon-fold] > .nx-icon { transition: transform var(--nx-motion-control-duration) var(--nx-motion-control-easing); }
+.nx-ribbon__toggle[data-nx-ribbon-fold][aria-expanded='true'] > .nx-icon { transform: rotate(180deg); }
+@media (hover: hover) { .nx-ribbon__tab:hover, .nx-ribbon__toggle:hover { color: var(--nx-fg); } .nx-ribbon__toggle:not([aria-pressed='true']):hover { background: var(--nx-surface-sunken); } }
+.nx-ribbon__tab:focus-visible { outline: 2px solid var(--nx-accent); outline-offset: -2px; border-radius: 8px; }
+.nx-ribbon__toggle:focus-visible { outline: 2px solid var(--nx-accent); outline-offset: 1px; }
+.nx-ribbon__end { display: flex; flex: none; align-items: center; gap: 2px; margin-inline-start: auto; }
+.nx-ribbon__panel { display: flex; align-items: flex-end; gap: 12px; min-width: 0; padding: 4px 10px 2px; }
+.nx-ribbon__panel:focus-visible { outline: 2px solid var(--nx-accent); outline-offset: 2px; border-radius: 4px; }
+.nx-ribbon__context { flex: none; max-width: 9rem; line-height: var(--nx-density-control); overflow: hidden; color: var(--nx-fg-muted); font-size: 0.6875rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.nx-ribbon__tools { position: relative; display: flex; flex: 1 1 0; align-items: flex-end; min-width: 0; }
+/* `clip` con margen: recorta lo que no cabe sin cortar el anillo de foco. */
+.nx-ribbon__groups { position: relative; display: flex; flex: 0 1 auto; align-items: stretch; min-width: 0; overflow: clip; overflow-clip-margin: 4px; }
+.nx-ribbon__cell { display: flex; flex: none; }
+/* Apartado, pero medible. La gota de un selector se hace visible por su cuenta. */
+.nx-ribbon__cell[data-nx-overflow], .nx-ribbon__more[data-nx-empty] { position: absolute; inset-inline-start: 0; pointer-events: none; }
+.nx-ribbon__cell[data-nx-overflow], .nx-ribbon__cell[data-nx-overflow] *, .nx-ribbon__more[data-nx-empty] { visibility: hidden; }
+.nx-ribbon__more { flex: none; }
+.nx-ribbon__group { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-inline: 10px; border-inline-start: 1px solid var(--nx-border); }
+/* Nombres arriba y controles abajo, a la misma altura en todos los grupos. */
+.nx-ribbon__group > :last-child { margin-block-start: auto; }
+.nx-ribbon[data-state='compact'] .nx-ribbon__cell > .nx-ribbon__group > :last-child { margin-block: auto; }
+.nx-ribbon__cell:first-child > .nx-ribbon__group { padding-inline-start: 0; border: 0; }
+.nx-ribbon__group-label { color: var(--nx-fg-muted); font-size: 0.6875rem; line-height: 1.3; white-space: nowrap; }
+.nx-ribbon__controls { display: flex; align-items: center; gap: 2px; }
+.nx-ribbon__slot, .nx-ribbon__icon { display: inline-flex; align-items: center; }
+.nx-ribbon .nx-ribbon__command { min-width: var(--nx-density-control); padding-inline: 10px; }
+/* Activo: fondo y borde de acento, para no decirlo sólo con un tono suave. */
+.nx-ribbon .nx-ribbon__command[aria-pressed='true'] { --nx-fill: var(--nx-accent-soft); --nx-edge-color: var(--nx-accent); --nx-on: var(--nx-accent); }
+.nx-ribbon .nx-ribbon__command[aria-pressed='mixed']::after { content: ''; position: absolute; inset: auto 30% 5px; border-block-end: 2px dashed currentColor; }
+.nx-ribbon__select { min-width: 10rem; max-width: 16rem; }
+.nx-ribbon__sheet { display: grid; gap: 12px; min-width: min(16rem, calc(100vw - 48px)); max-width: min(32rem, calc(100vw - 48px)); }
+.nx-ribbon__rest { display: grid; gap: 14px; }
+.nx-ribbon__rest .nx-ribbon__group { max-width: 100%; padding: 0; border: 0; }
+.nx-ribbon__rest .nx-ribbon__controls { flex-wrap: wrap; }
+@media (pointer: coarse) {
+  .nx-ribbon, .nx-ribbon [data-nx-density] { --nx-density-control: 44px; }
+  /* Las opciones de un selector descuentan 10 px de su pista. */
+  .nx-ribbon .nx-segmented { --nx-density-control: 54px; }
+  .nx-ribbon__tab { min-height: 44px; }
+  .nx-ribbon__toggle { width: 44px; height: 44px; }
+}
+@media (forced-colors: active) { .nx-ribbon :is(.nx-ribbon__command, .nx-ribbon__toggle)[aria-pressed='true'] { outline: 2px solid Highlight; outline-offset: -2px; } }
+[data-nx-motion-pref='reduce'] :is(.nx-ribbon__tab, .nx-ribbon__toggle > .nx-icon) { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { :is(.nx-ribbon__tab, .nx-ribbon__toggle > .nx-icon):not([data-nx-motion-pref='full'] *) { transition: none !important; } }
+
 /* ---- NexPortal: la web dentro de la composición -----------------------------------
    Una superficie del flujo (no una capa). El iframe nunca cambia de sitio en el
    árbol: la barra aparece o se va a su alrededor sin recargar la página. */

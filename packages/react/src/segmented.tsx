@@ -60,6 +60,8 @@ export function NexSegmented({ options, value: controlled, defaultValue, onValue
     all[next]!.focus();
     select(all[next]!.dataset.value!, 'keyboard');
   };
+  // Sin opción elegida, la primera disponible es la parada de Tab (sin elegirla).
+  const stop = (options.find((o) => o.value === value) ?? options.find((o) => !o.disabled))?.value;
   return (
     <div
       {...rest}
@@ -82,7 +84,7 @@ export function NexSegmented({ options, value: controlled, defaultValue, onValue
             role="radio"
             aria-checked={checked}
             aria-disabled={o.disabled || undefined}
-            tabIndex={checked ? 0 : -1}
+            tabIndex={o.value === stop ? 0 : -1}
             data-value={o.value}
             className="nx-segmented__option"
             onClick={(e) => { if (!o.disabled) select(o.value, e.detail === 0 ? 'keyboard' : 'pointer'); }}

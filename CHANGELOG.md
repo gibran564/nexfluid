@@ -2,6 +2,22 @@
 
 Versiones de `@nexfluid/{foundation,core,components,sheets,react}`. Los cinco paquetes comparten versión y se fijan entre sí con versión exacta.
 
+## 0.12.0 — 2026-12-31
+
+NexRibbon: la cinta de herramientas de los estudios. Compatible hacia atrás con 0.11.1: añade un componente, dos iconos y estilos nuevos; nada cambia en quien no los usa, salvo las correcciones de abajo. Origen: la cinta de NexBook (Nextudio), que pasa a compartirse con NexTest Studio y NexTask Studio.
+
+### Añadido
+
+- **`NexRibbon`**. Pestañas, grupos y comandos a partir de un registro de datos: lo que no está registrado no se pinta. Grupos de botones, selector, lista, menú o botón con menú; pestañas contextuales; comandos a mano junto a las pestañas; paneles anclados y controles propios de la aplicación. Tres estados (`expanded`, `compact` y `collapsed`) controlables desde la aplicación, que es quien los guarda. Lo que no cabe en el ancho real de la cinta pasa a «Más herramientas». Una sola parada de Tab, flechas según la dirección de escritura, y lo desactivado o bloqueado recibe el foco y dice por qué. Guía en `docs/NEXRIBBON.md`.
+- `ribbonFit` y `RIBBON_STATES` en `@nexfluid/components`.
+- Iconos `lock` y `compact`.
+
+### Corregido
+
+- `NexTabs`, `NexSegmented` y demás controles con gota: medir una pestaña de tamaño cero (un contenedor oculto) ya no escribe `NaN` en el trazo ni deja un error en la consola.
+- `NexSegmented`: sin ninguna opción elegida no tenía parada de Tab y no se podía alcanzar con el teclado. Ahora lo es la primera opción disponible, sin elegirla.
+- `NexButton` ya no descarta `aria-disabled`: se anuncia, conserva el foco y no se activa.
+
 ## 0.11.1 — 2026-11-29
 
 Corrección de 0.11.0, que no llegó a publicarse en npm: 0.11.1 la sustituye con el mismo contenido más esta corrección. Compatible hacia atrás con 0.10.0.

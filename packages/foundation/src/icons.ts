@@ -52,6 +52,10 @@ export const ICONS = {
   chart: ['M4 20h16', 'M7 16.5v-5', 'M12 16.5V6', 'M17 16.5v-8'],
   bell: ['M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z', 'M10 20.5a2 2 0 0 0 4 0'],
   shield: ['M12 3.5l7 2.5v5.5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z', 'M9 12l2 2 4-4'],
+  /** Bloqueado por un permiso o una política. */
+  lock: ['M6 11h12v9H6z', 'M8.5 11V8a3.5 3.5 0 0 1 7 0v3'],
+  /** Reducir la altura: dos flechas hacia una línea. */
+  compact: ['M4 12h16', 'M12 3v5.5', 'M9 6l3 3 3-3', 'M12 21v-5.5', 'M9 18l3-3 3 3'],
   user: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5'],
   /**
    * Generar con IA: una chispa fluida, su burbuja y una partícula, en ese orden.
